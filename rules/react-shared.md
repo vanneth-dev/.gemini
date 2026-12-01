@@ -1,1 +1,1 @@
-../../.claude/rules/react-shared.md
+/Users/vannethtak/.claude/rules/react-shared.md

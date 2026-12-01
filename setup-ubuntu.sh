@@ -5,6 +5,28 @@ GEMINI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OLD_HOME="/Users/vannethtak"
 NEW_HOME="${HOME}"
 
+# Rewrite macOS home paths in symlinks (rules/, skills/, antigravity/) to local $HOME
+python3 - "$GEMINI_DIR" "$OLD_HOME" "$NEW_HOME" <<'PY'
+import os, sys
+
+base, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
+updated = 0
+for sub in ("rules", "skills", "antigravity"):
+    d = os.path.join(base, sub)
+    if not os.path.isdir(d):
+        continue
+    for name in os.listdir(d):
+        p = os.path.join(d, name)
+        if os.path.islink(p):
+            target = os.readlink(p)
+            if target.startswith(old):
+                os.unlink(p)
+                os.symlink(new + target[len(old):], p)
+                updated += 1
+if updated:
+    print(f"Updated {updated} symlinks to {new}")
+PY
+
 # Rewrite macOS home paths in Antigravity config & scripts to local $HOME
 for rel in \
   "config/config.json" \

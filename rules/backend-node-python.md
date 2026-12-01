@@ -1,1 +1,1 @@
-../../.claude/rules/backend-node-python.md
+/Users/vannethtak/.claude/rules/backend-node-python.md

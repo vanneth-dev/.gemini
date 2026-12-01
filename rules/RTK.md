@@ -1,1 +1,1 @@
-../../.claude/RTK.md
+/Users/vannethtak/.claude/RTK.md
