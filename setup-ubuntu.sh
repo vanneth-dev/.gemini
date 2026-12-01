@@ -2,14 +2,14 @@
 set -euo pipefail
 
 GEMINI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OLD_HOME="/Users/vannethtak"
+OLD_HOMES=("/Users/vannethtak" "/home/vanneth-tak")
 NEW_HOME="${HOME}"
 
-# Rewrite macOS home paths in symlinks (rules/, skills/, antigravity/) to local $HOME
-python3 - "$GEMINI_DIR" "$OLD_HOME" "$NEW_HOME" <<'PY'
+# Rewrite any absolute home paths in symlinks (rules/, skills/, antigravity/) to local $HOME
+python3 - "$GEMINI_DIR" "$NEW_HOME" "${OLD_HOMES[@]}" <<'PY'
 import os, sys
 
-base, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
+base, new, olds = sys.argv[1], sys.argv[2], sys.argv[3:]
 updated = 0
 for sub in ("rules", "skills", "antigravity"):
     d = os.path.join(base, sub)
@@ -19,15 +19,17 @@ for sub in ("rules", "skills", "antigravity"):
         p = os.path.join(d, name)
         if os.path.islink(p):
             target = os.readlink(p)
-            if target.startswith(old):
-                os.unlink(p)
-                os.symlink(new + target[len(old):], p)
-                updated += 1
+            for old in olds:
+                if old != new and target.startswith(old + "/"):
+                    os.unlink(p)
+                    os.symlink(new + target[len(old):], p)
+                    updated += 1
+                    break
 if updated:
     print(f"Updated {updated} symlinks to {new}")
 PY
 
-# Rewrite macOS home paths in Antigravity config & scripts to local $HOME
+# Rewrite home paths in Antigravity config & scripts to local $HOME
 for rel in \
   "config/config.json" \
   "config/scripts/send-telegram.sh" \
@@ -36,13 +38,17 @@ for rel in \
 do
   target="${GEMINI_DIR}/${rel}"
   if [[ -f "$target" ]]; then
-    python3 - "$target" "$OLD_HOME" "$NEW_HOME" <<'PY'
+    python3 - "$target" "$NEW_HOME" "${OLD_HOMES[@]}" <<'PY'
 import pathlib, sys
 p = pathlib.Path(sys.argv[1])
-old, new = sys.argv[2], sys.argv[3]
+new, olds = sys.argv[2], sys.argv[3:]
 text = p.read_text(encoding="utf-8")
-if old in text:
-    p.write_text(text.replace(old, new), encoding="utf-8")
+orig = text
+for old in olds:
+    if old != new and old in text:
+        text = text.replace(old, new)
+if text != orig:
+    p.write_text(text, encoding="utf-8")
     print(f"Updated paths in {p}")
 PY
   fi

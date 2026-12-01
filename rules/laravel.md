@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/laravel.md
+../../.claude/rules/laravel.md

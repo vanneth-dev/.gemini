@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/devops-frontend.md
+../../.claude/rules/devops-frontend.md

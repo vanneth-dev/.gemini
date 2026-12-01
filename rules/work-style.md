@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/work-style.md
+../../.claude/work-style.md

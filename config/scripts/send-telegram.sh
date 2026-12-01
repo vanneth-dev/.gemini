@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-ENV_FILE="/Users/vannethtak/.gemini/config/telegram.env"
+ENV_FILE="${HOME}/.gemini/config/telegram.env"
 if [[ ! -f "$ENV_FILE" ]]; then
   echo "Missing $ENV_FILE" >&2
   exit 1

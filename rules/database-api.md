@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/database-api.md
+../../.claude/rules/database-api.md

@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/CLAUDE.md
+../../.claude/CLAUDE.md
