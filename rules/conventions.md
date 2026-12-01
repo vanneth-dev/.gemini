@@ -1,1 +1,1 @@
-../../.claude/conventions.md
+/Users/vannethtak/.claude/conventions.md

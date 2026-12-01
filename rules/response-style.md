@@ -1,1 +1,1 @@
-../../.claude/response-style.md
+/Users/vannethtak/.claude/response-style.md

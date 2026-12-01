@@ -4,8 +4,3 @@
 @./rules/work-style.md
 @./rules/response-style.md
 @./rules/RTK.md
-@./rules/backend-node-python.md
-@./rules/database-api.md
-@./rules/devops-frontend.md
-@./rules/js-ts.md
-@./rules/laravel.md
