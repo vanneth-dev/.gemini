@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "command(git push -u origin main)"
+    ]
+  },
+  "trustedWorkspaces": [
+    "/Users/vannethtak",
+    "/Users/vannethtak/.gemini"
+  ]
+}

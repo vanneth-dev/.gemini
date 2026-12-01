@@ -1,0 +1,139 @@
+{
+  "imports": [
+    {
+      "name": "claude-mem",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills",
+        "mcpServers",
+        "hooks"
+      ]
+    },
+    {
+      "name": "claude-seo",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills",
+        "agents",
+        "hooks"
+      ]
+    },
+    {
+      "name": "code-review",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "commands"
+      ]
+    },
+    {
+      "name": "commit-commands",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "commands"
+      ]
+    },
+    {
+      "name": "context-mode",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "context7",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "mcpServers"
+      ]
+    },
+    {
+      "name": "expo",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills",
+        "mcpServers"
+      ]
+    },
+    {
+      "name": "frontend-design",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "modern-web-guidance",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "playwright",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "mcpServers"
+      ]
+    },
+    {
+      "name": "ponytail",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "security-guidance",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "hooks"
+      ]
+    },
+    {
+      "name": "supabase",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "superpowers",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills",
+        "hooks"
+      ]
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "source": "claude-code",
+      "importedAt": "2026-11-30T13:11:56Z",
+      "components": [
+        "skills"
+      ]
+    },
+    {
+      "name": "notion",
+      "source": "antigravity",
+      "importedAt": "2026-11-30T15:43:57Z",
+      "components": [
+        "skills",
+        "mcpServers"
+      ]
+    }
+  ]
+}

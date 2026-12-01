@@ -1,7 +1,7 @@
 # Ignore everything by default (Antigravity runtime, caches, logs, binaries, credentials)
 *
 
-# Tracked configuration
+# Root configuration
 !.gitignore
 !GEMINI.md
 !settings.json
@@ -15,13 +15,42 @@
 !skills/
 !skills/**
 
-# Never track OS metadata, logs, or secrets even in tracked folders
+# Antigravity configuration (excludes plugins/, node_modules/, projects/, telegram.env)
+!config/
+!config/config.json
+!config/mcp_config.json
+!config/import_manifest.json
+
+!config/agents/
+!config/agents/**
+
+!config/scripts/
+!config/scripts/**
+
+!config/sidecars/
+!config/sidecars/**
+
+!antigravity/
+!antigravity/mcp_config.json
+!antigravity/global_workflows
+!antigravity/skills
+
+!antigravity-cli/
+!antigravity-cli/settings.json
+
+# Never track runtime state, backups, OS metadata, logs, or secrets
+last-summary.txt
+**/last-summary.txt
+*.backup
+**/*.backup
 .DS_Store
 **/.DS_Store
 .env
 .env.*
+*.env
 **/.env
 **/.env.*
+**/*.env
 *.log
 *.key
 *.pem
