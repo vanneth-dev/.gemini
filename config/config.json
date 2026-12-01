@@ -119,6 +119,16 @@
         "version": "0.0.9"
       }
     },
+    "gsheets": {
+      "installProvenance": {
+        "installedAt": "2026-12-01T11:47:52.223433Z"
+      },
+      "installedFrom": {
+        "id": "antigravity-plugins-official/plugin/gsheets",
+        "marketplace": "antigravity-plugins-official",
+        "version": "0.0.8"
+      }
+    },
     "gslides": {
       "installProvenance": {
         "installedAt": "2026-11-30T15:00:41.124403Z"
