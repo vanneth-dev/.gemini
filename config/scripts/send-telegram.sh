@@ -22,41 +22,79 @@ if [[ -z "$MESSAGE" ]]; then
   exit 1
 fi
 
-MESSAGE="${MESSAGE:0:4000}"
+python3 - "$MESSAGE" <<'PY'
+import json, os, subprocess, sys
 
-PAYLOAD="$(python3 - "$TELEGRAM_CHAT_ID" "$MESSAGE" <<'PY'
-import json, sys
-print(json.dumps({
-    "chat_id": sys.argv[1],
-    "text": sys.argv[2],
-    "disable_web_page_preview": True,
-}))
+token = os.environ["TELEGRAM_BOT_TOKEN"]
+chat_id = os.environ["TELEGRAM_CHAT_ID"]
+msg = sys.argv[1].strip()
+max_len = 4000
+
+def split_telegram_chunks(text, limit=4000):
+    if len(text) <= limit:
+        return [text]
+    blocks = [b.strip() for b in text.split("\n\n") if b.strip()]
+    chunks, cur = [], ""
+    for blk in blocks:
+        if len(blk) > limit:
+            if cur:
+                chunks.append(cur)
+                cur = ""
+            for line in blk.splitlines():
+                cand = f"{cur}\n{line}".strip() if cur else line
+                if len(cand) <= limit:
+                    cur = cand
+                else:
+                    if cur:
+                        chunks.append(cur)
+                    while len(line) > limit:
+                        chunks.append(line[:limit])
+                        line = line[limit:]
+                    cur = line
+            continue
+        cand = f"{cur}\n\n{blk}".strip() if cur else blk
+        if len(cand) <= limit:
+            cur = cand
+        else:
+            if cur:
+                chunks.append(cur)
+            cur = blk
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+url = f"https://api.telegram.org/bot{token}/sendMessage"
+for part in split_telegram_chunks(msg, max_len):
+    payload = json.dumps({
+        "chat_id": chat_id,
+        "text": part,
+        "disable_web_page_preview": True,
+    })
+    res = subprocess.run(
+        ["curl", "-sS", "--max-time", "30", "-X", "POST", url, "-H", "Content-Type: application/json", "-d", payload],
+        capture_output=True,
+        text=True,
+    )
+    if res.returncode != 0 or '"ok":true' not in res.stdout:
+        print(f"Telegram error: {res.stdout or res.stderr}", file=sys.stderr)
+        sys.exit(1)
 PY
-)"
-
-RESPONSE="$(curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-  -H "Content-Type: application/json" \
-  -d "$PAYLOAD")"
-
-if ! echo "$RESPONSE" | grep -q '"ok":true'; then
-  echo "Telegram error: $RESPONSE" >&2
-  exit 1
-fi
 
 VOICE_CONFIG="${HOME}/.gemini/config/scripts/voice-config.json"
 LAST_FILE="${HOME}/.gemini/config/sidecars/daily-tech-career-news/last-summary.txt"
 python3 - "$LAST_FILE" "$MESSAGE" "$VOICE_CONFIG" <<'PY'
-import datetime, json, os, sys
+import datetime, json, os, re, sys
 
 path, msg, cfg_path = sys.argv[1], sys.argv[2].strip(), sys.argv[3]
 os.makedirs(os.path.dirname(path), exist_ok=True)
-max_sessions = 7
+max_days = 30
 if os.path.exists(cfg_path):
     try:
         with open(cfg_path, "r", encoding="utf-8") as cf:
-            max_sessions = max(1, int(json.load(cf).get("max_history_sessions", 7)))
+            cfg = json.load(cf)
+            max_days = max(1, int(cfg.get("max_history_days", cfg.get("max_history_sessions", 30))))
     except Exception:
-        max_sessions = 7
+        max_days = 30
 
 sep = "=== RUN "
 entries = []
@@ -71,12 +109,23 @@ if os.path.exists(path):
         else:
             entries = [f"{sep}PREVIOUS ===\n{raw}"]
 
-ts = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-entries.append(f"{sep}{ts} ===\n{msg}")
-entries = entries[-max_sessions:]
+now = datetime.datetime.now()
+ts = now.strftime("%Y-%m-%d %H:%M")
+new_entry = f"{sep}{ts} ===\n{msg}"
+if not entries or entries[-1] != new_entry:
+    entries.append(new_entry)
+
+cutoff = (now - datetime.timedelta(days=max_days)).strftime("%Y-%m-%d")
+filtered = []
+for e in entries:
+    m = re.match(r"=== RUN (\d{4}-\d{2}-\d{2})", e)
+    if m and m.group(1) < cutoff:
+        continue
+    filtered.append(e)
+filtered = filtered[-120:]
 
 with open(path, "w", encoding="utf-8") as f:
-    f.write("\n\n".join(entries) + "\n")
+    f.write("\n\n".join(filtered) + "\n")
 PY
 
 TMP_DIR="$(mktemp -d /tmp/telegram-voice-XXXXXX)"
@@ -223,15 +272,26 @@ PY
         if [[ "$HTTP_CODE" == "200" ]]; then
           WAV_FILE="$TMP_DIR/${BASE_NAME}.wav"
           if python3 - "$TTS_JSON" "$WAV_FILE" <<'PY'
-import base64, json, sys
+import base64, json, re, sys, wave
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     data = json.load(f)
 parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
 for p in parts:
     inline = p.get("inlineData") or p.get("inline_data")
     if inline and inline.get("data"):
-        with open(sys.argv[2], "wb") as out:
-            out.write(base64.b64decode(inline["data"]))
+        raw = base64.b64decode(inline["data"])
+        mime = (inline.get("mimeType") or inline.get("mime_type") or "").lower()
+        if raw[:4] == b"RIFF" or ("wav" in mime and "pcm" not in mime and "l16" not in mime):
+            with open(sys.argv[2], "wb") as out:
+                out.write(raw)
+        else:
+            m = re.search(r"rate=(\d+)", mime)
+            rate = int(m.group(1)) if m else 24000
+            with wave.open(sys.argv[2], "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(rate)
+                wf.writeframes(raw)
         sys.exit(0)
 sys.exit(1)
 PY
