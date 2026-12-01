@@ -8,7 +8,7 @@
     "gemini-2.5-flash-preview-tts"
   ],
   "gemini_voice": "Charon",
-  "voice_style": "Speak as a professional Cambodian male technology news presenter in standard Khmer with a natural Phnom Penh accent. Use a warm, confident, intelligent, and informative tone. Maintain a medium pitch, clear articulation, and moderate speaking pace. Pronounce English technical terms, company names, programming languages, model names, version numbers, and CVE identifiers accurately. Transition naturally between Khmer and English without an exaggerated foreign accent. Use subtle emphasis for important announcements and security warnings. Pause briefly between news items. Sound like a modern morning technology news podcast rather than a traditional formal television broadcast. Do not read URLs, Markdown symbols, emojis, or formatting markers aloud. Avoid robotic delivery, exaggerated emotions, and unnecessary dramatic pauses.",
+  "voice_style": "Read ONLY the exact text below 100% verbatim word-for-word. Do NOT add any extra words, greetings, intros, outros, or commentary that are not in the text, and do NOT skip anything. Speak as a professional Cambodian male technology news presenter in standard Khmer with a natural Phnom Penh accent. Use a warm, confident, intelligent, and informative tone. Maintain a medium pitch, clear articulation, and moderate speaking pace. Pronounce English technical terms, company names, programming languages, model names, version numbers, and CVE identifiers accurately. Transition naturally between Khmer and English without an exaggerated foreign accent. Pause briefly between news items. Do not read URLs, Markdown symbols, emojis, or formatting markers aloud.",
   "fallback_edge_tts": true,
   "max_history_sessions": 30
 }

@@ -7,8 +7,10 @@ if [[ ! -f "$ENV_FILE" ]]; then
   exit 1
 fi
 
+set -a
 # shellcheck disable=SC1090
 source "$ENV_FILE"
+set +a
 
 MESSAGE="${1:-}"
 if [[ -z "$MESSAGE" && ! -t 0 ]]; then
@@ -20,7 +22,6 @@ if [[ -z "$MESSAGE" ]]; then
   exit 1
 fi
 
-# Keep within Telegram's 4096-char limit
 MESSAGE="${MESSAGE:0:4000}"
 
 PAYLOAD="$(python3 - "$TELEGRAM_CHAT_ID" "$MESSAGE" <<'PY'
@@ -48,6 +49,7 @@ python3 - "$LAST_FILE" "$MESSAGE" "$VOICE_CONFIG" <<'PY'
 import datetime, json, os, sys
 
 path, msg, cfg_path = sys.argv[1], sys.argv[2].strip(), sys.argv[3]
+os.makedirs(os.path.dirname(path), exist_ok=True)
 max_sessions = 7
 if os.path.exists(cfg_path):
     try:
@@ -77,31 +79,26 @@ with open(path, "w", encoding="utf-8") as f:
     f.write("\n\n".join(entries) + "\n")
 PY
 
-# Strip URLs and category tags for cleaner spoken Khmer audio
-SPOKEN_TEXT="$(python3 - "$MESSAGE" <<'PY'
-import re, sys
-text = sys.argv[1]
-text = re.sub(r'https?://\S+', '', text)
-text = re.sub(r'\[(AI|Security|Tech)\]\s*', '', text)
-text = re.sub(r'\s+', ' ', text).strip()
-print(text[:2000])
-PY
-)"
-
 TMP_DIR="$(mktemp -d /tmp/telegram-voice-XXXXXX)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-RAW_AUDIO=""
-OGG_FILE="$TMP_DIR/voice.ogg"
-FFMPEG_BIN="$(command -v ffmpeg || echo /opt/homebrew/bin/ffmpeg)"
-EDGE_TTS_BIN="$(command -v edge-tts || echo "${HOME}/Library/Python/3.13/bin/edge-tts")"
+FFMPEG_BIN="$(command -v ffmpeg || true)"
+if [[ -z "$FFMPEG_BIN" && -x "${HOME}/.local/bin/ffmpeg" ]]; then
+  FFMPEG_BIN="${HOME}/.local/bin/ffmpeg"
+elif [[ -z "$FFMPEG_BIN" && -x "/opt/homebrew/bin/ffmpeg" ]]; then
+  FFMPEG_BIN="/opt/homebrew/bin/ffmpeg"
+fi
 
-VOICE_CONFIG="${HOME}/.gemini/config/scripts/voice-config.json"
+EDGE_TTS_BIN="$(command -v edge-tts || true)"
+if [[ -z "$EDGE_TTS_BIN" && -x "${HOME}/.local/bin/edge-tts" ]]; then
+  EDGE_TTS_BIN="${HOME}/.local/bin/edge-tts"
+fi
+
 ENABLE_VOICE="true"
 VOICE_PROVIDER="gemini"
-GEMINI_MODELS="gemini-3.8-flash-lite-tts gemini-3.8-flash-tts gemini-3.1-flash-tts-preview gemini-2.5-flash-preview-tts"
-GEMINI_VOICE="Puck"
-VOICE_STYLE="Read in Khmer like a professional TV news anchor: clear, confident, natural, steady pace, and well-articulated"
+GEMINI_MODELS="gemini-3.8-flash-lite-tts gemini-3.8-flash-tts"
+GEMINI_VOICE="Charon"
+VOICE_STYLE="Speak as a friendly, clear Cambodian male technology news presenter in standard Khmer with a natural Phnom Penh accent."
 FALLBACK_EDGE="true"
 
 if [[ -f "$VOICE_CONFIG" ]]; then
@@ -116,8 +113,8 @@ if not models:
 print(f"ENABLE_VOICE={shlex.quote(str(cfg.get('enable_voice', True)).lower())}")
 print(f"VOICE_PROVIDER={shlex.quote(str(cfg.get('voice_provider', 'gemini')))}")
 print(f"GEMINI_MODELS={shlex.quote(' '.join(models))}")
-print(f"GEMINI_VOICE={shlex.quote(str(cfg.get('gemini_voice', 'Puck')))}")
-print(f"VOICE_STYLE={shlex.quote(str(cfg.get('voice_style', 'Read in Khmer like a professional TV news anchor: clear, confident, natural, steady pace, and well-articulated')))}")
+print(f"GEMINI_VOICE={shlex.quote(str(cfg.get('gemini_voice', 'Charon')))}")
+print(f"VOICE_STYLE={shlex.quote(str(cfg.get('voice_style', 'Speak clearly in Khmer')))}")
 print(f"FALLBACK_EDGE={shlex.quote(str(cfg.get('fallback_edge_tts', True)).lower())}")
 PY
 )"
@@ -128,17 +125,83 @@ if [[ "$ENABLE_VOICE" != "true" ]]; then
   exit 0
 fi
 
-# 1) Try Gemini TTS across configured API keys and models (auto-fallback on limit or error)
+CHUNKS_DIR="$TMP_DIR/chunks"
+mkdir -p "$CHUNKS_DIR"
+
+python3 - "$MESSAGE" "$CHUNKS_DIR" <<'PY'
+import os, re, sys
+
+text = sys.argv[1]
+out_dir = sys.argv[2]
+max_chars = 1300
+
+text = re.sub(r'https?://\S+', '', text)
+text = re.sub(r'\[[^\]]+\]\s*', '', text)
+text = re.sub(r'[•*`_#]', ' ', text)
+text = re.sub(r'[ \t]+', ' ', text)
+text = re.sub(r'\n{3,}', '\n\n', text).strip()
+
+if not text:
+    sys.exit(0)
+
+blocks = [b.strip() for b in re.split(r'\n\n+', text) if b.strip()]
+chunks = []
+current = ""
+
+for block in blocks:
+    if len(block) > max_chars:
+        if current:
+            chunks.append(current)
+            current = ""
+        for line in block.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            candidate = f"{current}\n{line}".strip() if current else line
+            if len(candidate) <= max_chars:
+                current = candidate
+            else:
+                if current:
+                    chunks.append(current)
+                current = line[:max_chars]
+        continue
+
+    candidate = f"{current}\n\n{block}".strip() if current else block
+    if len(candidate) <= max_chars:
+        current = candidate
+    else:
+        if current:
+            chunks.append(current)
+        current = block
+
+if current:
+    chunks.append(current)
+
+for idx, chunk in enumerate(chunks):
+    with open(os.path.join(out_dir, f"chunk_{idx:03d}.txt"), "w", encoding="utf-8") as f:
+        f.write(chunk)
+PY
+
 GEMINI_KEYS=()
 [[ -n "${GEMINI_API_KEY:-}" ]] && GEMINI_KEYS+=("$GEMINI_API_KEY")
 [[ -n "${GEMINI_API_KEY_2:-}" ]] && GEMINI_KEYS+=("$GEMINI_API_KEY_2")
 [[ -n "${GEMINI_API_KEY_3:-}" ]] && GEMINI_KEYS+=("$GEMINI_API_KEY_3")
 
-if [[ "$VOICE_PROVIDER" == "gemini" && -n "$SPOKEN_TEXT" && "${#GEMINI_KEYS[@]}" -gt 0 ]]; then
-  TTS_REQ="$(python3 - "$SPOKEN_TEXT" "$GEMINI_VOICE" "$VOICE_STYLE" <<'PY'
+AUDIO_PARTS=()
+shopt -s nullglob
+CHUNK_FILES=("$CHUNKS_DIR"/chunk_*.txt)
+shopt -u nullglob
+
+for CHUNK_FILE in "${CHUNK_FILES[@]}"; do
+  CHUNK_TEXT="$(cat "$CHUNK_FILE")"
+  BASE_NAME="$(basename "$CHUNK_FILE" .txt)"
+  PART_AUDIO=""
+
+  if [[ "$VOICE_PROVIDER" == "gemini" && -n "$CHUNK_TEXT" && "${#GEMINI_KEYS[@]}" -gt 0 ]]; then
+    TTS_REQ="$(python3 - "$CHUNK_TEXT" "$GEMINI_VOICE" "$VOICE_STYLE" <<'PY'
 import json, sys
 print(json.dumps({
-    "contents": [{"parts": [{"text": f"{sys.argv[3]}: {sys.argv[1]}"}]}],
+    "contents": [{"parts": [{"text": f"{sys.argv[3]}\n\nTEXT TO READ VERBATIM:\n{sys.argv[1]}"}]}],
     "generationConfig": {
         "responseModalities": ["AUDIO"],
         "speechConfig": {
@@ -150,16 +213,16 @@ print(json.dumps({
 }))
 PY
 )"
-  TTS_JSON="$TMP_DIR/gemini_tts.json"
-  for API_KEY in "${GEMINI_KEYS[@]}"; do
-    for MODEL_ID in $GEMINI_MODELS; do
-      HTTP_CODE="$(curl -sS -o "$TTS_JSON" -w "%{http_code}" -X POST \
-        "https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent?key=${API_KEY}" \
-        -H "Content-Type: application/json" \
-        -d "$TTS_REQ" 2>/dev/null || echo "000")"
-      if [[ "$HTTP_CODE" == "200" ]]; then
-        WAV_FILE="$TMP_DIR/gemini.wav"
-        if python3 - "$TTS_JSON" "$WAV_FILE" <<'PY'
+    TTS_JSON="$TMP_DIR/${BASE_NAME}_tts.json"
+    for API_KEY in "${GEMINI_KEYS[@]}"; do
+      for MODEL_ID in $GEMINI_MODELS; do
+        HTTP_CODE="$(curl -sS -o "$TTS_JSON" -w "%{http_code}" -X POST \
+          "https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent?key=${API_KEY}" \
+          -H "Content-Type: application/json" \
+          -d "$TTS_REQ" 2>/dev/null || echo "000")"
+        if [[ "$HTTP_CODE" == "200" ]]; then
+          WAV_FILE="$TMP_DIR/${BASE_NAME}.wav"
+          if python3 - "$TTS_JSON" "$WAV_FILE" <<'PY'
 import base64, json, sys
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     data = json.load(f)
@@ -172,38 +235,52 @@ for p in parts:
         sys.exit(0)
 sys.exit(1)
 PY
-        then
-          RAW_AUDIO="$WAV_FILE"
-          break 2
+          then
+            PART_AUDIO="$WAV_FILE"
+            break 2
+          fi
         fi
-      fi
+      done
     done
-  done
-fi
-
-# 2) Fallback to edge-tts if enabled
-if [[ -z "$RAW_AUDIO" && "$FALLBACK_EDGE" == "true" && -n "$SPOKEN_TEXT" && -x "$EDGE_TTS_BIN" ]]; then
-  MP3_FILE="$TMP_DIR/edge.mp3"
-  "$EDGE_TTS_BIN" --voice "km-KH-PisethNeural" --text "$SPOKEN_TEXT" --write-media "$MP3_FILE" >/dev/null 2>&1 || true
-  if [[ -s "$MP3_FILE" ]]; then
-    RAW_AUDIO="$MP3_FILE"
   fi
-fi
 
-# 3) Convert to OGG Opus and send as Telegram Voice Note (sendVoice)
-if [[ -n "$RAW_AUDIO" && -x "$FFMPEG_BIN" ]]; then
-  if [[ "$RAW_AUDIO" == *.pcm ]]; then
-    "$FFMPEG_BIN" -y -f s16le -ar 24000 -ac 1 -i "$RAW_AUDIO" -c:a libopus -b:a 32k -vbr on "$OGG_FILE" >/dev/null 2>&1 || true
+  if [[ -z "$PART_AUDIO" && "$FALLBACK_EDGE" == "true" && -n "$CHUNK_TEXT" && -n "$EDGE_TTS_BIN" && -x "$EDGE_TTS_BIN" ]]; then
+    MP3_FILE="$TMP_DIR/${BASE_NAME}.mp3"
+    "$EDGE_TTS_BIN" --voice "km-KH-PisethNeural" --text "$CHUNK_TEXT" --write-media "$MP3_FILE" >/dev/null 2>&1 || true
+    if [[ -s "$MP3_FILE" ]]; then
+      PART_AUDIO="$MP3_FILE"
+    fi
+  fi
+
+  if [[ -n "$PART_AUDIO" && -s "$PART_AUDIO" ]]; then
+    AUDIO_PARTS+=("$PART_AUDIO")
+  fi
+done
+
+OGG_FILE="$TMP_DIR/voice.ogg"
+if [[ "${#AUDIO_PARTS[@]}" -gt 0 && -n "$FFMPEG_BIN" && -x "$FFMPEG_BIN" ]]; then
+  if [[ "${#AUDIO_PARTS[@]}" -eq 1 ]]; then
+    "$FFMPEG_BIN" -y -i "${AUDIO_PARTS[0]}" -c:a libopus -b:a 32k -vbr on "$OGG_FILE" >/dev/null 2>&1 || true
   else
-    "$FFMPEG_BIN" -y -i "$RAW_AUDIO" -c:a libopus -b:a 32k -vbr on "$OGG_FILE" >/dev/null 2>&1 || true
+    CONCAT_FILE="$TMP_DIR/concat.txt"
+    : > "$CONCAT_FILE"
+    for P in "${AUDIO_PARTS[@]}"; do
+      printf "file '%s'\n" "$P" >> "$CONCAT_FILE"
+    done
+    "$FFMPEG_BIN" -y -f concat -safe 0 -i "$CONCAT_FILE" -c:a libopus -b:a 32k -vbr on "$OGG_FILE" >/dev/null 2>&1 || true
   fi
 fi
 
 if [[ -s "$OGG_FILE" ]]; then
-  curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVoice" \
+  VOICE_RESP="$(curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVoice" \
     -F "chat_id=${TELEGRAM_CHAT_ID}" \
-    -F "voice=@${OGG_FILE}" >/dev/null || true
-  echo "Telegram text and OGG voice note sent."
+    -F "voice=@${OGG_FILE}")"
+  if echo "$VOICE_RESP" | grep -q '"ok":true'; then
+    echo "Telegram text and combined OGG voice note (${#AUDIO_PARTS[@]} part(s)) sent."
+  else
+    echo "Telegram text sent, but sendVoice failed: $VOICE_RESP" >&2
+    exit 1
+  fi
 else
   echo "Telegram text sent (voice skipped)."
 fi

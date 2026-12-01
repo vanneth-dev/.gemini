@@ -1,0 +1,13 @@
+{
+  "enable_voice": true,
+  "voice_provider": "gemini",
+  "gemini_models": [
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts"
+  ],
+  "gemini_voice": "Charon",
+  "voice_style": "Read ONLY the exact text below 100% verbatim word-for-word. Do NOT add any extra words, greetings, intros, outros, or commentary that are not in the text, and do NOT skip anything. Speak like a lively, fun, genuine Cambodian male best friend and gaming bro chatting excitedly in natural everyday Phnom Penh Khmer banter — warm, playful, expressive, with natural pitch variation, light humor, relaxed breathing pauses between thoughts, and smooth transitions, never sounding like a stiff newsreader or textbook. Pronounce English eFootball terms, player names, playing styles, formations, manager names, and numbers clearly and casually as Khmer gamers naturally say them. Do not read URLs, Markdown symbols, brackets, or emojis aloud.",
+  "fallback_edge_tts": true
+}

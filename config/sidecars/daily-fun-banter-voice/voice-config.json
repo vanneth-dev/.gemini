@@ -1,0 +1,13 @@
+{
+  "enable_voice": true,
+  "voice_provider": "gemini",
+  "gemini_models": [
+    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts",
+    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-flash-preview-tts"
+  ],
+  "gemini_voice": "Charon",
+  "voice_style": "Read ONLY the exact text below 100% verbatim word-for-word. Do NOT add any extra words, greetings, intros, outros, laughs, or commentary that are not in the text, and do NOT skip anything. Speak as a funny, playful Cambodian male best friend cracking a joke and teasing warmly in standard Phnom Penh Khmer. Use a lively, amused, humorous, and relaxed conversational tone with natural comedic timing and pauses. Pronounce Khmer and English words smoothly like real everyday speech, not robotic. Do not read URLs, Markdown symbols, emojis, or formatting markers aloud.",
+  "fallback_edge_tts": true
+}
