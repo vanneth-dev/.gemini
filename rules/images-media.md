@@ -1,0 +1,1 @@
+/Users/vannethtak/.claude/rules/images-media.md

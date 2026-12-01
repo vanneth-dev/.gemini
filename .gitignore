@@ -1,0 +1,27 @@
+# Ignore everything by default (Antigravity runtime, caches, logs, binaries, credentials)
+*
+
+# Tracked configuration
+!.gitignore
+!GEMINI.md
+!settings.json
+
+!agents/
+!agents/**
+
+!rules/
+!rules/**
+
+!skills/
+!skills/**
+
+# Never track OS metadata, logs, or secrets even in tracked folders
+.DS_Store
+**/.DS_Store
+.env
+.env.*
+**/.env
+**/.env.*
+*.log
+*.key
+*.pem
