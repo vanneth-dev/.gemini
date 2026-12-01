@@ -1,0 +1,9 @@
+{
+  "author": "Supabase",
+  "description": "Official Supabase plugin for Claude Code with bundled Supabase skills and MCP access for project management, database work, auth, storage, and Postgres best practices.",
+  "name": "supabase",
+  "skills": [
+    "./skills"
+  ],
+  "version": "0.1.17"
+}

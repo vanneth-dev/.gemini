@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/js-ts.md
+../../.claude/rules/js-ts.md

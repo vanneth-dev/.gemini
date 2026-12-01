@@ -1,0 +1,6 @@
+{
+  "author": "Mert Koseoglu",
+  "description": "Context window saver for 10 coding agents. Local and free: sandboxed code execution, FTS5 search, session continuity.",
+  "name": "context-mode",
+  "version": "2.1.7"
+}

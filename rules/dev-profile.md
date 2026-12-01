@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/dev-profile.md
+../../.claude/dev-profile.md

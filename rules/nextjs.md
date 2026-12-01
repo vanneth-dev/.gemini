@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/nextjs.md
+../../.claude/rules/nextjs.md

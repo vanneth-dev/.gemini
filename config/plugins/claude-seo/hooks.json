@@ -1,0 +1,16 @@
+{
+  "claude-seo": {
+    "PostToolUse": [
+      {
+        "matcher": "replace_file_content|edit_file|write_to_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

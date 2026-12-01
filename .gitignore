@@ -5,6 +5,7 @@
 !.gitignore
 !GEMINI.md
 !settings.json
+!setup-ubuntu.sh
 
 !agents/
 !agents/**
@@ -15,7 +16,7 @@
 !skills/
 !skills/**
 
-# Antigravity configuration (excludes plugins/, node_modules/, projects/, telegram.env)
+# Antigravity configuration (excludes node_modules/, projects/, telegram.env)
 !config/
 !config/config.json
 !config/mcp_config.json
@@ -23,6 +24,9 @@
 
 !config/agents/
 !config/agents/**
+
+!config/plugins/
+!config/plugins/**
 
 !config/scripts/
 !config/scripts/**
@@ -38,13 +42,24 @@
 !antigravity-cli/
 !antigravity-cli/settings.json
 
-# Never track runtime state, backups, OS metadata, logs, or secrets
+# Never track dependencies, runtime state, backups, OS metadata, logs, or secrets
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+**/.venv/
+.in_use/
+**/.in_use/
 last-summary.txt
 **/last-summary.txt
 *.backup
 **/*.backup
 .DS_Store
 **/.DS_Store
+auth.json
+**/auth.json
 .env
 .env.*
 *.env

@@ -1,1 +1,1 @@
-/Users/vannethtak/.claude/rules/react-vite.md
+../../.claude/rules/react-vite.md
