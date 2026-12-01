@@ -247,53 +247,98 @@ for CHUNK_FILE in "${CHUNK_FILES[@]}"; do
   PART_AUDIO=""
 
   if [[ "$VOICE_PROVIDER" == "gemini" && -n "$CHUNK_TEXT" && "${#GEMINI_KEYS[@]}" -gt 0 ]]; then
-    TTS_REQ="$(python3 - "$CHUNK_TEXT" "$GEMINI_VOICE" "$VOICE_STYLE" <<'PY'
+    TTS_JSON="$TMP_DIR/${BASE_NAME}_tts.json"
+    for API_KEY in "${GEMINI_KEYS[@]}"; do
+      for MODEL_ID in $GEMINI_MODELS; do
+        if [[ "$MODEL_ID" == gemini-3.8-* ]]; then
+          TTS_REQ="$(python3 - "$MODEL_ID" "$CHUNK_TEXT" "$GEMINI_VOICE" "$VOICE_STYLE" <<'PY'
 import json, sys
+model_id, text, voice, style = sys.argv[1:5]
+text_part = {"type": "text", "text": text}
+if style.strip():
+    text_part["annotations"] = [{"type": "speech_metadata", "style": style.strip()}]
 print(json.dumps({
-    "contents": [{"parts": [{"text": f"{sys.argv[3]}\n\nTEXT TO READ VERBATIM:\n{sys.argv[1]}"}]}],
-    "generationConfig": {
-        "responseModalities": ["AUDIO"],
-        "speechConfig": {
-            "voiceConfig": {
-                "prebuiltVoiceConfig": {"voiceName": sys.argv[2]}
-            }
-        }
+    "model": model_id,
+    "input": [{"type": "user_input", "content": [text_part]}],
+    "response_format": {"type": "audio"},
+    "generation_config": {
+        "speech_config": [{"voice": voice}]
     }
 }))
 PY
 )"
-    TTS_JSON="$TMP_DIR/${BASE_NAME}_tts.json"
-    for API_KEY in "${GEMINI_KEYS[@]}"; do
-      for MODEL_ID in $GEMINI_MODELS; do
-        HTTP_CODE="$(curl -sS -o "$TTS_JSON" -w "%{http_code}" -X POST \
-          "https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent?key=${API_KEY}" \
-          -H "Content-Type: application/json" \
-          -d "$TTS_REQ" 2>/dev/null || echo "000")"
+          HTTP_CODE="$(curl -sS -o "$TTS_JSON" -w "%{http_code}" -X POST \
+            "https://generativelanguage.googleapis.com/v1beta/interactions" \
+            -H "x-goog-api-key: ${API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$TTS_REQ" 2>/dev/null || echo "000")"
+        else
+          TTS_REQ="$(python3 - "$CHUNK_TEXT" "$GEMINI_VOICE" "$VOICE_STYLE" <<'PY'
+import json, sys
+text, voice, style = sys.argv[1:4]
+payload = {
+    "contents": [{"parts": [{"text": text}]}],
+    "generationConfig": {
+        "responseModalities": ["AUDIO"],
+        "speechConfig": {
+            "voiceConfig": {
+                "prebuiltVoiceConfig": {"voiceName": voice}
+            }
+        }
+    }
+}
+if style.strip():
+    payload["systemInstruction"] = {"parts": [{"text": style.strip()}]}
+print(json.dumps(payload))
+PY
+)"
+          HTTP_CODE="$(curl -sS -o "$TTS_JSON" -w "%{http_code}" -X POST \
+            "https://generativelanguage.googleapis.com/v1beta/models/${MODEL_ID}:generateContent?key=${API_KEY}" \
+            -H "Content-Type: application/json" \
+            -d "$TTS_REQ" 2>/dev/null || echo "000")"
+        fi
         if [[ "$HTTP_CODE" == "200" ]]; then
           WAV_FILE="$TMP_DIR/${BASE_NAME}.wav"
           if python3 - "$TTS_JSON" "$WAV_FILE" <<'PY'
 import base64, json, re, sys, wave
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     data = json.load(f)
-parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-for p in parts:
-    inline = p.get("inlineData") or p.get("inline_data")
-    if inline and inline.get("data"):
-        raw = base64.b64decode(inline["data"])
-        mime = (inline.get("mimeType") or inline.get("mime_type") or "").lower()
-        if raw[:4] == b"RIFF" or ("wav" in mime and "pcm" not in mime and "l16" not in mime):
-            with open(sys.argv[2], "wb") as out:
-                out.write(raw)
-        else:
-            m = re.search(r"rate=(\d+)", mime)
-            rate = int(m.group(1)) if m else 24000
-            with wave.open(sys.argv[2], "wb") as wf:
-                wf.setnchannels(1)
-                wf.setsampwidth(2)
-                wf.setframerate(rate)
-                wf.writeframes(raw)
-        sys.exit(0)
-sys.exit(1)
+
+audio_items = []
+for step in data.get("steps", []):
+    if step.get("type") == "model_output":
+        for c in step.get("content", []):
+            if c.get("type") == "audio" and c.get("data"):
+                audio_items.append((c["data"], c.get("mime_type", "")))
+if audio_items:
+    b64, mime = audio_items[-1]
+else:
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    b64, mime = "", ""
+    for p in parts:
+        inline = p.get("inlineData") or p.get("inline_data")
+        if inline and inline.get("data"):
+            b64 = inline["data"]
+            mime = inline.get("mimeType") or inline.get("mime_type") or ""
+            break
+
+if not b64:
+    sys.exit(1)
+
+raw = base64.b64decode(b64)
+mime = mime.lower()
+if raw[:4] == b"RIFF" or ("wav" in mime and "pcm" not in mime and "l16" not in mime):
+    with open(sys.argv[2], "wb") as out:
+        out.write(raw)
+else:
+    m = re.search(r"rate=(\d+)", mime)
+    rate = int(m.group(1)) if m else 24000
+    with wave.open(sys.argv[2], "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(rate)
+        wf.writeframes(raw)
+sys.exit(0)
 PY
           then
             PART_AUDIO="$WAV_FILE"
