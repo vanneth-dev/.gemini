@@ -42,8 +42,8 @@ if ! echo "$RESPONSE" | grep -q '"ok":true'; then
   exit 1
 fi
 
-VOICE_CONFIG="/Users/vannethtak/.gemini/config/scripts/voice-config.json"
-LAST_FILE="/Users/vannethtak/.gemini/config/sidecars/daily-tech-career-news/last-summary.txt"
+VOICE_CONFIG="${HOME}/.gemini/config/scripts/voice-config.json"
+LAST_FILE="${HOME}/.gemini/config/sidecars/daily-tech-career-news/last-summary.txt"
 python3 - "$LAST_FILE" "$MESSAGE" "$VOICE_CONFIG" <<'PY'
 import datetime, json, os, sys
 
@@ -94,9 +94,9 @@ trap 'rm -rf "$TMP_DIR"' EXIT
 RAW_AUDIO=""
 OGG_FILE="$TMP_DIR/voice.ogg"
 FFMPEG_BIN="$(command -v ffmpeg || echo /opt/homebrew/bin/ffmpeg)"
-EDGE_TTS_BIN="/Users/vannethtak/Library/Python/3.13/bin/edge-tts"
+EDGE_TTS_BIN="$(command -v edge-tts || echo "${HOME}/Library/Python/3.13/bin/edge-tts")"
 
-VOICE_CONFIG="/Users/vannethtak/.gemini/config/scripts/voice-config.json"
+VOICE_CONFIG="${HOME}/.gemini/config/scripts/voice-config.json"
 ENABLE_VOICE="true"
 VOICE_PROVIDER="gemini"
 GEMINI_MODELS="gemini-3.8-flash-lite-tts gemini-3.8-flash-tts gemini-3.1-flash-tts-preview gemini-2.5-flash-preview-tts"
