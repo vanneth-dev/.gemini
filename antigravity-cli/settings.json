@@ -3,7 +3,13 @@
   "permissions": {
     "allow": [
       "command(git push -u origin main)",
-      "command(./scripts/deploy.sh)"
+      "command(./scripts/deploy.sh)",
+      "mcp(supabase_mcp/list_projects)",
+      "mcp(supabase_mcp/execute_sql)",
+      "command(git push origin main)",
+      "command(git push heroku main)",
+      "command(heroku)",
+      "command(./scripts/switch-ai.sh)"
     ]
   },
   "trustedWorkspaces": [
