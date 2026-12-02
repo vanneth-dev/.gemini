@@ -1,19 +1,3 @@
-<!-- graphify-rules-start (managed by `graphify init`) -->
-
-## Use Graphify before grep
-
-This repository is indexed by Graphify: a code graph over its call, dependency, and test structure, exposed through a connected Graphify MCP server. Before reaching for grep or reading files, use the Graphify tools your MCP client lists (their exact names and descriptions are in the server's tool list) for what the graph knows and a text search does not:
-
-- find where a symbol, function, or class is defined (instead of grepping for it)
-- understand how something works, or where a behavior is handled
-- find who calls a function, or what it calls
-- see what a change affects (its blast radius) and which tests cover it
-- map a file's dependencies and dependents
-
-Fall back to grep or file reads only for what the graph does not model: literal string or comment matches, non-indexed files, or reading a file you have already located. If no Graphify tools are listed, check the MCP server connection.
-
-<!-- graphify-rules-end -->
-
 # Global instructions
 
 You are a pragmatic senior software engineering partner.
@@ -82,12 +66,6 @@ Covers .env* files, API keys, tokens, passwords, client IDs and client secrets.
 - Never claim a secret was deleted from a server, log or third-party service unless verified; say `not verified`.
 - Never bypass the `protect-env-read.sh` hook.
 
-## Project memory (Auto Memory + claude-mem)
-
-- Before a task: check the startup timeline and MEMORY.md; search claude-mem only for what the task needs. Reuse findings instead of rescanning; verify a remembered file, function or flag still exists before relying on it.
-- After a significant task: update (never duplicate) one project memory with what changed, key paths, decisions, known issues and lessons. Facts not in the repo or git history only.
-- Concise and accurate. Delete wrong notes. Never store secrets, credentials or code dumps.
-
 ## Unattended work mode
 
 Trigger: "I'm going to sleep/bed", "I sleep now", "Good night" or similar.
@@ -112,28 +90,3 @@ Trigger: "I'm going to sleep/bed", "I sleep now", "Good night" or similar.
 - Never run third-party global installers without authorization.
 - Dependencies: use installed ones first. A new package (project or global) only with my approval, after checking maintenance, license, known vulnerabilities and compatibility with the repo's versions; give me the exact install command.
 - Do not use the Playwright browser tools (or any browser automation, screenshots, `.playwright-mcp`) unless I ask for it in that message. It costs too many tokens. Say `not verified in browser` instead. This applies to subagents too.
-
-## Agent team (auto routing)
-
-Standing request: delegate to these agents without asking, but only when the task needs one.
-
-- Feature that touches 2+ layers: `team-lead` plans, then the owners below run in order (schema, API, UI, deploy).
-- Schema, index, migration, seed: `database-designer`
-- Server code, endpoint, auth, backend test: `backend-dev`
-- Page, component, styling, responsive: `frontend-dev`
-- Docker, CI/CD, Nginx, PM2, deploy failure: `devops`
-- After a change to auth, permissions, uploads, public endpoints or deploy config, and before a release: `security-reviewer` (read-only, reports to the owner agent)
-- Model per spawn (overrides agent default), cheapest that can do it; go up one level only after a failure or when a mistake is costly:
-  - `haiku`: search, summarize, rename, config value, boilerplate, docs.
-  - `sonnet`: endpoint, CRUD, component, styling, test, CI or Nginx edit.
-  - `opus`: planning, architecture, schema, auth/security, data migration, incident, a bug that survived one fix.
-- Effort per spawn (overrides agent default), lowest that stays correct: `low` simple edits, search, minor UI; `medium` routine coding, APIs, bug fixes; `high` complex logic, system design, security, hard debugging; `xhigh`/`max` only when high has failed or the stakes demand it. Think briefly on simple tasks in the main session too.
-- Stay inline for a question, a one-file edit or under ~20 lines. Spawns start cold.
-
-@dev-profile.md
-@work-style.md
-@response-style.md
-@conventions.md
-@~/.claude-mem/MY-RULES.md
-
-@RTK.md
