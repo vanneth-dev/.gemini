@@ -1,4 +1,5 @@
 {
+  "model": "Gemini 4 Neon (Low)",
   "permissions": {
     "allow": [
       "command(git push -u origin main)"

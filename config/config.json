@@ -8,7 +8,8 @@
         "id": "antigravity-plugins-partners/plugin/auth0",
         "marketplace": "antigravity-plugins-partners",
         "version": "2.8.0-agy.76e18c6c"
-      }
+      },
+      "enabled": false
     },
     "chrome-devtools-plugin": {
       "installProvenance": {
@@ -18,7 +19,8 @@
         "id": "antigravity-plugins-official/plugin/chrome-devtools-plugin",
         "marketplace": "antigravity-plugins-official",
         "version": "1.10.1"
-      }
+      },
+      "enabled": false
     },
     "claude-seo": {
       "enabled": false
@@ -49,7 +51,7 @@
       "enabled": false
     },
     "firebase": {
-      "enabled": true,
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T13:03:21.732445Z"
       },
@@ -67,7 +69,8 @@
         "id": "antigravity-plugins-official/plugin/gcalendar",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      }
+      },
+      "enabled": false
     },
     "gdocs": {
       "installProvenance": {
@@ -77,7 +80,8 @@
         "id": "antigravity-plugins-official/plugin/gdocs",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.9"
-      }
+      },
+      "enabled": false
     },
     "gdrive": {
       "installProvenance": {
@@ -87,7 +91,8 @@
         "id": "antigravity-plugins-official/plugin/gdrive",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.11"
-      }
+      },
+      "enabled": false
     },
     "gemini-api": {
       "installProvenance": {
@@ -97,7 +102,8 @@
         "id": "antigravity-plugins-official/plugin/gemini-api",
         "marketplace": "antigravity-plugins-official",
         "version": "2.9.0"
-      }
+      },
+      "enabled": false
     },
     "gmail": {
       "installProvenance": {
@@ -107,7 +113,8 @@
         "id": "antigravity-plugins-official/plugin/gmail",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.7"
-      }
+      },
+      "enabled": false
     },
     "google-antigravity-sdk": {
       "installProvenance": {
@@ -117,7 +124,8 @@
         "id": "antigravity-plugins-official/plugin/google-antigravity-sdk",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.9"
-      }
+      },
+      "enabled": false
     },
     "gsheets": {
       "installProvenance": {
@@ -127,7 +135,8 @@
         "id": "antigravity-plugins-official/plugin/gsheets",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      }
+      },
+      "enabled": false
     },
     "gslides": {
       "installProvenance": {
@@ -137,7 +146,8 @@
         "id": "antigravity-plugins-official/plugin/gslides",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      }
+      },
+      "enabled": false
     },
     "mongodb-atlas": {
       "enabled": false,
@@ -158,13 +168,14 @@
         "id": "antigravity-plugins-partners/plugin/notion",
         "marketplace": "antigravity-plugins-partners",
         "version": "0.1.0-agy.287cc5f2"
-      }
+      },
+      "enabled": false
     },
     "playwright": {
       "enabled": false
     },
     "postman": {
-      "enabled": true,
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:29:35.612045Z"
       },
@@ -198,6 +209,39 @@
         "marketplace": "antigravity-plugins-partners",
         "version": "0.57.0-agy.1246ba50"
       }
+    },
+    "claude-mem": {
+      "enabled": false
+    },
+    "migrated-settings": {
+      "enabled": false
+    },
+    "modern-web-guidance": {
+      "enabled": false
+    },
+    "ponytail": {
+      "enabled": false
+    },
+    "code-review": {
+      "enabled": true
+    },
+    "commit-commands": {
+      "enabled": true
+    },
+    "context-mode": {
+      "enabled": true
+    },
+    "frontend-design": {
+      "enabled": true
+    },
+    "security-guidance": {
+      "enabled": true
+    },
+    "superpowers": {
+      "enabled": true
+    },
+    "ui-ux-pro-max": {
+      "enabled": true
     }
   },
   "sidecars": {
