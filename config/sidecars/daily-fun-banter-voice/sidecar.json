@@ -7,13 +7,15 @@
     "new-conversation",
     "--model=claude-sonnet-5-5-low",
     "--",
-    "Do NOT read or write any last-summary.txt file. Do NOT include any date or timestamp. Convert the exact Khmer message below to funny, playful Khmer voice and send both the text and voice note to Telegram once using /home/vanneth-tak/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh \"<message>\". Message (you can edit this text anytime): កុំគិតច្រើនពេកអីណា GOD LA ។ ត្រូវរស់ក្នុងបច្ចុប្បន្នណា     GOD ។"
+    "Do NOT read or write any last-summary.txt file. Do NOT include any date or timestamp. Convert the exact Khmer message below to funny, playful Khmer voice and send both the text and voice note to Telegram once using ~/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh \"<message>\". Message (you can edit this text anytime): កុំគិតច្រើនពេកអីណា GOD LA ។ ត្រូវរស់ក្នុងបច្ចុប្បន្នណា     GOD ។"
   ],
   "description": "Sends a customizable funny Khmer voice + text message to Telegram at 8:00 PM Cambodia time (no history file, no date).",
   "display_name": "Daily Fun Banter Voice",
   "agent_permissions": {
     "access_grants": [
-      "command(/home/vanneth-tak/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh)"
+      "command(~/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh)",
+      "command(/home/vanneth-tak/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh)",
+      "command(/Users/vannethtak/.gemini/config/sidecars/daily-fun-banter-voice/send-telegram-voice.sh)"
     ]
   }
 }

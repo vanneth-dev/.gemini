@@ -29,11 +29,9 @@ if updated:
     print(f"Updated {updated} symlinks to {new}")
 PY
 
-# Rewrite home paths in Antigravity config & scripts to local $HOME
+# Rewrite home paths in machine-local Antigravity config to local $HOME
 for rel in \
   "config/config.json" \
-  "config/scripts/send-telegram.sh" \
-  "config/sidecars/daily-tech-career-news/sidecar.json" \
   "antigravity-cli/settings.json"
 do
   target="${GEMINI_DIR}/${rel}"
