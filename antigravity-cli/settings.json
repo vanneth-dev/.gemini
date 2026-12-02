@@ -1,12 +1,14 @@
 {
-  "model": "Gemini 4 Neon (Low)",
+  "model": "Gemini 4 Neon (High)",
   "permissions": {
     "allow": [
-      "command(git push -u origin main)"
+      "command(git push -u origin main)",
+      "command(./scripts/deploy.sh)"
     ]
   },
   "trustedWorkspaces": [
     "/Users/vannethtak",
-    "/Users/vannethtak/.gemini"
+    "/Users/vannethtak/.gemini",
+    "/Users/vannethtak/.gemini/antigravity/scratch/n8n-heroku-supabase"
   ]
 }

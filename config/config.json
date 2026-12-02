@@ -1,6 +1,7 @@
 {
   "plugins": {
     "auth0": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:29:06.298048Z"
       },
@@ -8,10 +9,10 @@
         "id": "antigravity-plugins-partners/plugin/auth0",
         "marketplace": "antigravity-plugins-partners",
         "version": "2.8.0-agy.76e18c6c"
-      },
-      "enabled": false
+      }
     },
     "chrome-devtools-plugin": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T13:03:31.276665Z"
       },
@@ -19,7 +20,9 @@
         "id": "antigravity-plugins-official/plugin/chrome-devtools-plugin",
         "marketplace": "antigravity-plugins-official",
         "version": "1.10.1"
-      },
+      }
+    },
+    "claude-mem": {
       "enabled": false
     },
     "claude-seo": {
@@ -35,6 +38,15 @@
         "marketplace": "antigravity-plugins-partners",
         "version": "1.0.4-agy.b60dbb07"
       }
+    },
+    "code-review": {
+      "enabled": true
+    },
+    "commit-commands": {
+      "enabled": true
+    },
+    "context-mode": {
+      "enabled": true
     },
     "context7": {
       "enabled": true,
@@ -61,7 +73,11 @@
         "version": "1.0.3-agy.d2375b50"
       }
     },
+    "frontend-design": {
+      "enabled": true
+    },
     "gcalendar": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T13:00:38.352864Z"
       },
@@ -69,10 +85,10 @@
         "id": "antigravity-plugins-official/plugin/gcalendar",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      },
-      "enabled": false
+      }
     },
     "gdocs": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:00:10.397842Z"
       },
@@ -80,10 +96,10 @@
         "id": "antigravity-plugins-official/plugin/gdocs",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.9"
-      },
-      "enabled": false
+      }
     },
     "gdrive": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T13:01:38.174978Z"
       },
@@ -91,10 +107,10 @@
         "id": "antigravity-plugins-official/plugin/gdrive",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.11"
-      },
-      "enabled": false
+      }
     },
     "gemini-api": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:44:33.534896Z"
       },
@@ -102,10 +118,10 @@
         "id": "antigravity-plugins-official/plugin/gemini-api",
         "marketplace": "antigravity-plugins-official",
         "version": "2.9.0"
-      },
-      "enabled": false
+      }
     },
     "gmail": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T13:00:16.180368Z"
       },
@@ -113,10 +129,10 @@
         "id": "antigravity-plugins-official/plugin/gmail",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.7"
-      },
-      "enabled": false
+      }
     },
     "google-antigravity-sdk": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:00:35.903137Z"
       },
@@ -124,10 +140,10 @@
         "id": "antigravity-plugins-official/plugin/google-antigravity-sdk",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.9"
-      },
-      "enabled": false
+      }
     },
     "gsheets": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-12-01T11:47:52.223433Z"
       },
@@ -135,10 +151,10 @@
         "id": "antigravity-plugins-official/plugin/gsheets",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      },
-      "enabled": false
+      }
     },
     "gslides": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:00:41.124403Z"
       },
@@ -146,7 +162,12 @@
         "id": "antigravity-plugins-official/plugin/gslides",
         "marketplace": "antigravity-plugins-official",
         "version": "0.0.8"
-      },
+      }
+    },
+    "migrated-settings": {
+      "enabled": false
+    },
+    "modern-web-guidance": {
       "enabled": false
     },
     "mongodb-atlas": {
@@ -161,6 +182,7 @@
       }
     },
     "notion": {
+      "enabled": false,
       "installProvenance": {
         "installedAt": "2026-11-30T15:09:22.402553Z"
       },
@@ -168,10 +190,12 @@
         "id": "antigravity-plugins-partners/plugin/notion",
         "marketplace": "antigravity-plugins-partners",
         "version": "0.1.0-agy.287cc5f2"
-      },
-      "enabled": false
+      }
     },
     "playwright": {
+      "enabled": false
+    },
+    "ponytail": {
       "enabled": false
     },
     "postman": {
@@ -185,8 +209,11 @@
         "version": "0.2.0"
       }
     },
+    "security-guidance": {
+      "enabled": true
+    },
     "supabase": {
-      "enabled": false,
+      "enabled": true,
       "installProvenance": {
         "installedAt": "2026-11-30T13:06:57.078253Z"
       },
@@ -196,7 +223,13 @@
         "version": "0.1.17-agy.a224d9f1"
       }
     },
+    "superpowers": {
+      "enabled": true
+    },
     "swarm": {
+      "enabled": true
+    },
+    "ui-ux-pro-max": {
       "enabled": true
     },
     "vercel-plugin": {
@@ -209,39 +242,6 @@
         "marketplace": "antigravity-plugins-partners",
         "version": "0.57.0-agy.1246ba50"
       }
-    },
-    "claude-mem": {
-      "enabled": false
-    },
-    "migrated-settings": {
-      "enabled": false
-    },
-    "modern-web-guidance": {
-      "enabled": false
-    },
-    "ponytail": {
-      "enabled": false
-    },
-    "code-review": {
-      "enabled": true
-    },
-    "commit-commands": {
-      "enabled": true
-    },
-    "context-mode": {
-      "enabled": true
-    },
-    "frontend-design": {
-      "enabled": true
-    },
-    "security-guidance": {
-      "enabled": true
-    },
-    "superpowers": {
-      "enabled": true
-    },
-    "ui-ux-pro-max": {
-      "enabled": true
     }
   },
   "sidecars": {
@@ -251,6 +251,8 @@
       "projectId": "48291f10-d6a5-4469-ba2e-37acb805ab1c",
       "resolvedPermissions": {
         "accessGrants": [
+          "command(~/.gemini/config/scripts/send-telegram.sh)",
+          "command(/home/vanneth-tak/.gemini/config/scripts/send-telegram.sh)",
           "command(/Users/vannethtak/.gemini/config/scripts/send-telegram.sh)"
         ]
       },
