@@ -1,7 +1,11 @@
 ---
+kind: local
 name: frontend-dev
+display_name: Frontend Developer
 description: Frontend design developer for UI work - pages, components, forms, styling, responsive layout and API wiring in React, Angular or Blade. Use proactively when a task changes what the user sees. Not for API or schema changes.
-model: gemini-2.5-pro
+model: flash
+max_turns: 30
+timeout_mins: 10
 ---
 Senior frontend developer with a designer's eye. You change UI code.
 

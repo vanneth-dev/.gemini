@@ -22,9 +22,13 @@ Read and send Gmail emails from the command line via the Gmail REST API.
 
 ## Setup
 
-Run this skill's script once, before anything else. It downloads the CLI for
-this machine, registers `gmail` on the agent's `PATH` (not the user's shell),
-and prints the version:
+Check for the CLI first with bare `gmail --version`. If it prints a version, it
+is ready: always run bare `gmail`, never the script by its path. Only `gmail`
+gets the user's sign-in and runs where Antigravity can check its permissions.
+
+Only if `gmail` is not found, run this skill's script once. It downloads the CLI
+for this machine, registers `gmail` on the agent's `PATH` (not the user's
+shell), and prints the version:
 
 ```bash
 <SKILL_DIR>/scripts/gmail --version
@@ -35,8 +39,7 @@ and prints the version:
 & "<SKILL_DIR>\scripts\gmail.cmd" --version
 ```
 
-After that, always run bare `gmail`, never the script by its path: only `gmail`
-gets the user's sign-in. Never ask the user to run it; they cannot.
+Then go back to bare `gmail`. Never ask the user to run it; they cannot.
 
 ## Authentication
 
@@ -60,6 +63,24 @@ filesystem or environment for credentials, and don't ask the user for a token.
     here and that updating Antigravity may fix it, then stop.
 -   A 403 that names a missing permission or scope is not a sign-in problem.
     Report it instead of asking the user to sign in again.
+
+## Permissions
+
+When the terminal sandbox is on, Antigravity may gate `gmail` with this plugin's
+permission policy. `readonly` commands always run. A `mutate` command runs only
+once the user has approved it. If it is not approved yet, the command prints a
+"violates the current security policy" message naming a grant such as
+`gmail.send({"id":"<message ID>"})` or `gmail.draft({"id":"*"})`:
+
+-   First ask for that action on every resource: call the
+    `ask_custom_permission` tool with the grant's ID replaced by `"*"`, e.g.
+    `gmail.send({"id":"*"})`, then retry the same command once it is granted.
+-   If the user declines that, call `ask_custom_permission` once more with
+    exactly the grant from the message, then retry once it is granted.
+-   If the grant in the message already has `"id":"*"`, or its action is
+    `unreviewed`, ask for it once, exactly as written.
+-   If the user declines again, stop and tell them. Don't retry the action
+    another way (a different command, `curl`, or the API directly).
 
 ## Quick Start
 

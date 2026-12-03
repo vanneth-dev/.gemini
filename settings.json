@@ -8,7 +8,12 @@
     },
     "graphify": {
       "type": "http",
-      "serverUrl": "https://api.graphify.com/mcp?repo=vanneth-dev/mleas-fashion"
+      "url": "https://api.graphify.com/mcp?repo=vanneth-dev/mleas-fashion"
+    }
+  },
+  "security": {
+    "auth": {
+      "selectedType": "oauth-personal"
     }
   }
 }

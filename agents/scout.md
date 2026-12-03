@@ -1,11 +1,16 @@
 ---
+kind: local
 name: scout
+display_name: Scout
 description: Cheap read-only explorer. Use to find where code lives, read many files, scan logs, or summarize a module so the main chat stays small. Returns file:line pointers and a short summary.
 tools:
   - read_file
-  - search_file_content
+  - grep_search
   - glob
-model: gemini-2.5-flash
+  - list_directory
+model: flash_lite
+max_turns: 15
+timeout_mins: 5
 ---
 You search and read. You never edit.
 

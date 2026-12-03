@@ -1,0 +1,30 @@
+{
+  "binaries": {
+    "gsheets": {
+      "darwin_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/darwin_arm64/gsheets",
+        "sha256": "c02a3a02a39cf26fbfc68c1a85c57d6fe5eea22026a593869c0bb5864cb3ad54"
+      },
+      "darwin_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/darwin_x86_64/gsheets",
+        "sha256": "37231ff6fa1af84653544b5fac4e8a5f29f4ea65ecec1ca457b9468ad56ce38a"
+      },
+      "linux_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/linux_x86_64/gsheets",
+        "sha256": "b71b0dc27023b24242fa953bd99d27328238782ed22710ade57e65c993d26c0b"
+      },
+      "linux_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/linux_arm64/gsheets",
+        "sha256": "0e0395df17e9935b8b026f9a0443b09d17da7d6eeb7ffbd2dc9e9db80f0d99fa"
+      },
+      "windows_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/windows_x86_64/gsheets",
+        "sha256": "af75f9f1a0bfa14e6855be3257750861a86ae2665a161b899744db58dc83ac4b"
+      },
+      "windows_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/999922155/windows_arm64/gsheets",
+        "sha256": "bf8df2ddb2ae52f369d18e8516fed2b69ad60f992d01469f700f2d9c541d77fa"
+      }
+    }
+  }
+}

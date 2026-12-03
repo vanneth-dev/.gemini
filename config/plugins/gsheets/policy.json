@@ -1,0 +1,174 @@
+{
+  "clis": {
+    "gsheets": {
+      "version": 1,
+      "rules": [
+        {
+          "match": [
+            "readonly"
+          ],
+          "action": "read",
+          "idArg": 1
+        },
+        {
+          "match": [
+            "auth",
+            "status"
+          ],
+          "action": "read"
+        },
+        {
+          "match": [
+            "mutate",
+            "share"
+          ],
+          "action": "share",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "delete"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "create"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-from-template"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "copy-spreadsheet"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "copy-sheet"
+          ],
+          "action": "write",
+          "idFlag": "--dest"
+        },
+        {
+          "match": [
+            "mutate",
+            "build-image-sheet"
+          ],
+          "action": "read"
+        },
+        {
+          "match": [
+            "mutate"
+          ],
+          "action": "write",
+          "idArg": 1
+        }
+      ],
+      "defaultGrants": [
+        "gsheets.read({\"id\":\"*\"})"
+      ],
+      "implies": {
+        "delete": [
+          "read"
+        ],
+        "share": [
+          "read"
+        ],
+        "write": [
+          "read"
+        ]
+      },
+      "describe": {
+        "read": "read Google Sheet {id}",
+        "write": "modify Google Sheet {id}",
+        "create": "create a new Google Sheet (in {id})",
+        "share": "change who can access Google Sheet {id}",
+        "delete": "delete Google Sheet {id}"
+      },
+      "labels": {
+        "read": "Read Google Sheets",
+        "share": "Change who can access Google Sheets",
+        "delete": "Delete Google Sheets",
+        "create": "Create Google Sheets",
+        "write": "Modify Google Sheets"
+      },
+      "anyResource": "Any Google Sheet",
+      "lookup": {
+        "args": [
+          "readonly",
+          "info",
+          "{id}",
+          "--json"
+        ],
+        "name": "properties.title"
+      },
+      "knownCommands": {
+        "mutate": [
+          "add-chart",
+          "add-comment",
+          "add-filter-view",
+          "add-named-range",
+          "add-sheet",
+          "add-table",
+          "append",
+          "auto-fill",
+          "autosize",
+          "batch",
+          "borders",
+          "build-image-sheet",
+          "change-settings",
+          "clear",
+          "conditional-format",
+          "copy-paste",
+          "copy-sheet",
+          "copy-spreadsheet",
+          "create",
+          "create-from-template",
+          "data-validation",
+          "delete",
+          "delete-cols",
+          "delete-filter-view",
+          "delete-rows",
+          "delete-sheet",
+          "delete-table",
+          "find-replace",
+          "format",
+          "formula-fill",
+          "freeze",
+          "import-csv",
+          "insert-cols",
+          "insert-rows",
+          "merge",
+          "notes",
+          "pivot",
+          "protect",
+          "raw-batch",
+          "rename",
+          "rename-sheet",
+          "reply-comment",
+          "resolve-comment",
+          "set-col-width",
+          "share",
+          "smart-fill",
+          "sort",
+          "unmerge",
+          "update-table",
+          "write"
+        ]
+      }
+    }
+  }
+}

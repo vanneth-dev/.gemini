@@ -1,0 +1,127 @@
+{
+  "clis": {
+    "gcalendar": {
+      "version": 1,
+      "rules": [
+        {
+          "match": [
+            "readonly"
+          ],
+          "action": "read",
+          "idArg": 1
+        },
+        {
+          "match": [
+            "auth",
+            "status"
+          ],
+          "action": "read"
+        },
+        {
+          "match": [
+            "mutate",
+            "delete"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "create"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "quick-add"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "focus-time"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "import-ics"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "recurring"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate",
+            "workloc-set"
+          ],
+          "action": "create"
+        },
+        {
+          "match": [
+            "mutate"
+          ],
+          "action": "write",
+          "idArg": 1
+        }
+      ],
+      "defaultGrants": [
+        "gcalendar.read({\"id\":\"*\"})"
+      ],
+      "implies": {
+        "delete": [
+          "read"
+        ],
+        "write": [
+          "read"
+        ]
+      },
+      "describe": {
+        "read": "read Google Calendar event {id}",
+        "write": "modify Google Calendar event {id}",
+        "create": "create a new Google Calendar event (in {id})",
+        "delete": "delete Google Calendar event {id}"
+      },
+      "labels": {
+        "read": "Read Google Calendar events",
+        "delete": "Delete Google Calendar events",
+        "create": "Create Google Calendar events",
+        "write": "Modify Google Calendar events"
+      },
+      "anyResource": "Any Google Calendar event",
+      "lookup": {
+        "args": [
+          "readonly",
+          "get",
+          "{id}",
+          "--json"
+        ],
+        "name": "summary"
+      },
+      "knownCommands": {
+        "mutate": [
+          "create",
+          "delete",
+          "focus-time",
+          "import-ics",
+          "move",
+          "quick-add",
+          "recurring",
+          "rsvp",
+          "update",
+          "workloc-set"
+        ]
+      }
+    }
+  }
+}

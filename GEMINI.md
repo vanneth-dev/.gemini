@@ -1,3 +1,4 @@
+@../AGENTS.md
 @./rules/CLAUDE.md
 @./rules/conventions.md
 @./rules/dev-profile.md

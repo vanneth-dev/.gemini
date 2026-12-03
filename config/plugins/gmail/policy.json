@@ -1,0 +1,242 @@
+{
+  "clis": {
+    "gmail": {
+      "version": 1,
+      "rules": [
+        {
+          "match": [
+            "readonly"
+          ],
+          "action": "read",
+          "idArg": 1
+        },
+        {
+          "match": [
+            "auth",
+            "status"
+          ],
+          "action": "read"
+        },
+        {
+          "match": [
+            "mutate",
+            "send"
+          ],
+          "action": "send"
+        },
+        {
+          "match": [
+            "mutate",
+            "send-with-attachment"
+          ],
+          "action": "send"
+        },
+        {
+          "match": [
+            "mutate",
+            "reply"
+          ],
+          "action": "send",
+          "idFlag": "--message"
+        },
+        {
+          "match": [
+            "mutate",
+            "forward"
+          ],
+          "action": "send",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "send-draft"
+          ],
+          "action": "send",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "react"
+          ],
+          "action": "send"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-reaction"
+          ],
+          "action": "send"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-draft"
+          ],
+          "action": "draft"
+        },
+        {
+          "match": [
+            "mutate",
+            "update-draft"
+          ],
+          "action": "draft",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "trash"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "delete-draft"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "delete-label"
+          ],
+          "action": "delete",
+          "idArg": 0
+        },
+        {
+          "match": [
+            "mutate",
+            "delete-reaction"
+          ],
+          "action": "delete"
+        },
+        {
+          "match": [
+            "mutate",
+            "remove-reaction"
+          ],
+          "action": "delete"
+        },
+        {
+          "match": [
+            "mutate",
+            "unreact"
+          ],
+          "action": "delete"
+        },
+        {
+          "match": [
+            "mutate",
+            "batch-modify"
+          ],
+          "action": "batch",
+          "scopes": [
+            "conversation"
+          ]
+        },
+        {
+          "match": [
+            "mutate",
+            "filter-apply"
+          ],
+          "action": "batch",
+          "scopes": [
+            "conversation"
+          ]
+        },
+        {
+          "match": [
+            "mutate",
+            "archive"
+          ],
+          "action": "write"
+        },
+        {
+          "match": [
+            "mutate",
+            "create-label"
+          ],
+          "action": "write"
+        },
+        {
+          "match": [
+            "mutate"
+          ],
+          "action": "write",
+          "idArg": 1
+        }
+      ],
+      "defaultGrants": [
+        "gmail.read({\"id\":\"*\"})"
+      ],
+      "implies": {
+        "batch": [
+          "read"
+        ],
+        "delete": [
+          "read"
+        ],
+        "draft": [
+          "read"
+        ],
+        "send": [
+          "read"
+        ],
+        "write": [
+          "read"
+        ]
+      },
+      "describe": {
+        "read": "read Gmail message {id}",
+        "draft": "create or update a draft for Gmail message {id}",
+        "send": "send an email or reply to Gmail message {id}",
+        "write": "modify Gmail message {id}",
+        "delete": "trash Gmail message {id} or delete a draft or label",
+        "batch": "apply batch label changes or filter actions across matching Gmail messages"
+      },
+      "labels": {
+        "read": "Read Gmail messages",
+        "draft": "Create and update Gmail drafts",
+        "send": "Send Gmail messages and replies",
+        "write": "Modify Gmail labels and read status",
+        "delete": "Trash Gmail messages or delete drafts and labels",
+        "batch": "Run batch Gmail label and filter operations"
+      },
+      "anyResource": "Any Gmail message",
+      "knownCommands": {
+        "mutate": [
+          "add-label",
+          "archive",
+          "batch-modify",
+          "create-draft",
+          "create-label",
+          "create-reaction",
+          "delete-draft",
+          "delete-label",
+          "delete-reaction",
+          "filter-apply",
+          "forward",
+          "mark-read",
+          "mark-unread",
+          "react",
+          "remove-label",
+          "remove-reaction",
+          "reply",
+          "send",
+          "send-draft",
+          "send-with-attachment",
+          "thread-modify",
+          "trash",
+          "unreact",
+          "update-draft",
+          "update-label"
+        ]
+      }
+    }
+  }
+}

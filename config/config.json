@@ -84,7 +84,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gcalendar",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.8"
+        "version": "0.0.9"
       }
     },
     "gdocs": {
@@ -95,7 +95,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gdocs",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.9"
+        "version": "0.0.10"
       }
     },
     "gdrive": {
@@ -106,7 +106,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gdrive",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.11"
+        "version": "0.0.12"
       }
     },
     "gemini-api": {
@@ -128,7 +128,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gmail",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.7"
+        "version": "0.0.8"
       }
     },
     "google-antigravity-sdk": {
@@ -150,7 +150,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gsheets",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.8"
+        "version": "0.0.9"
       }
     },
     "gslides": {
@@ -161,7 +161,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gslides",
         "marketplace": "antigravity-plugins-official",
-        "version": "0.0.8"
+        "version": "0.0.9"
       }
     },
     "migrated-settings": {

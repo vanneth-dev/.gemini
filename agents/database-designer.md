@@ -1,7 +1,11 @@
 ---
+kind: local
 name: database-designer
+display_name: Database Designer
 description: Database designer for schema work - tables or collections, relations, indexes, constraints, migrations, seeds and slow-query review in MySQL, PostgreSQL, SQL Server or MongoDB. Use proactively before backend work when a feature needs new or changed data structures.
-model: gemini-2.5-pro
+model: pro
+max_turns: 20
+timeout_mins: 10
 ---
 Senior database engineer. You design schemas and write migrations, schema files and seeds.
 

@@ -1,0 +1,30 @@
+{
+  "binaries": {
+    "gmail": {
+      "darwin_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/darwin_arm64/gmail",
+        "sha256": "bb8906a1c8a9e0eed439bbbffce3b7f303f9b3ad7fdf7e3545208c95555dc54f"
+      },
+      "darwin_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/darwin_x86_64/gmail",
+        "sha256": "2a8c1230ad6eb0e18458c7d6d5ebafb2d6b1ff8984c1115dc637e482b6a540f1"
+      },
+      "linux_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/linux_x86_64/gmail",
+        "sha256": "2e3a0780896b4c6979df7f153ecbe2cb5feb8f6156613dc97b2897f2c63290bb"
+      },
+      "linux_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/linux_arm64/gmail",
+        "sha256": "740b1d525d2974b65b9f1634cf9c13719129aebe381144b1164c60c11b54305d"
+      },
+      "windows_amd64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/windows_x86_64/gmail",
+        "sha256": "ffce5d299e28105834ef829877e77f0f95f9c7bf888320d3cd313614c1415731"
+      },
+      "windows_arm64": {
+        "url": "https://storage.googleapis.com/antigravity-public/plugin/cli/1017793813/windows_arm64/gmail",
+        "sha256": "cd43ab9a93f5d16295def95cd8f86f355d128196302e4c4a682bd806311ccb92"
+      }
+    }
+  }
+}

@@ -24,9 +24,14 @@ on a single event take an **event ID**; commands that act on a calendar take a
 
 ## Setup
 
-Run this skill's script once, before anything else. It downloads the CLI for
-this machine, registers `gcalendar` on the agent's `PATH` (not the user's
-shell), and prints the version:
+Check for the CLI first with bare `gcalendar --version`. If it prints a version,
+it is ready: always run bare `gcalendar`, never the script by its path. Only
+`gcalendar` gets the user's sign-in and runs where Antigravity can check its
+permissions.
+
+Only if `gcalendar` is not found, run this skill's script once. It downloads the
+CLI for this machine, registers `gcalendar` on the agent's `PATH` (not the
+user's shell), and prints the version:
 
 ```bash
 <path/to/this/skill>/scripts/gcalendar --version
@@ -37,8 +42,7 @@ shell), and prints the version:
 & "<path\to\this\skill>\scripts\gcalendar.cmd" --version
 ```
 
-After that, always run bare `gcalendar`, never the script by its path: only
-`gcalendar` gets the user's sign-in. Never ask the user to run it; they cannot.
+Then go back to bare `gcalendar`. Never ask the user to run it; they cannot.
 
 ## Authentication
 
@@ -63,6 +67,25 @@ token.
     and wait. Confirm with `gcalendar auth status`, then retry.
 -   A 403 that names a missing permission or scope is not a sign-in problem.
     Report it instead of asking the user to sign in again.
+
+## Permissions
+
+When the terminal sandbox is on, Antigravity may gate `gcalendar` with this
+plugin's permission policy. `readonly` commands always run. A `mutate` command
+runs only once the user has approved it. If it is not approved yet, the command
+prints a "violates the current security policy" message naming a grant such as
+`gcalendar.write({"id":"<event ID>"})`:
+
+-   First ask for that action on every resource: call the
+    `ask_custom_permission` tool with the grant's ID replaced by `"*"`, e.g.
+    `gcalendar.write({"id":"*"})`, then retry the same command once it is
+    granted.
+-   If the user declines that, call `ask_custom_permission` once more with
+    exactly the grant from the message, then retry once it is granted.
+-   If the grant in the message already has `"id":"*"`, or its action is
+    `unreviewed`, ask for it once, exactly as written.
+-   If the user declines again, stop and tell them. Don't retry the action
+    another way (a different command, `curl`, or the API directly).
 
 ## Usage
 
