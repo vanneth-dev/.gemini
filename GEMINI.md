@@ -5,3 +5,4 @@
 @./rules/work-style.md
 @./rules/response-style.md
 @./rules/RTK.md
+@./rules/second-brain.md
