@@ -2,12 +2,18 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import os from "node:os";
+import fs from "node:fs/promises";
+import path from "node:path";
 
 const BRAIN_URL =
   process.env.BRAIN_URL ||
   "https://montcrhzhosanoxzcnjp.supabase.co/functions/v1/brain";
 const BRAIN_API_KEY = process.env.BRAIN_API_KEY || "";
 const DEVICE_NAME = process.env.BRAIN_DEVICE || os.hostname();
+const CACHE_DIR =
+  process.env.BRAIN_CACHE_DIR || path.join(os.homedir(), ".second-brain-cache");
+const CACHE_FILE = path.join(CACHE_DIR, "memories.json");
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 async function callBrain(payload) {
   if (!BRAIN_API_KEY) {
@@ -30,14 +36,80 @@ async function callBrain(payload) {
   return data;
 }
 
+async function readCache() {
+  try {
+    const raw = await fs.readFile(CACHE_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return {
+      syncedAt: Number(parsed.syncedAt || 0),
+      memories: Array.isArray(parsed.memories) ? parsed.memories : [],
+    };
+  } catch {
+    return { syncedAt: 0, memories: [] };
+  }
+}
+
+async function writeCache(memories) {
+  await fs.mkdir(CACHE_DIR, { recursive: true });
+  await fs.writeFile(
+    CACHE_FILE,
+    JSON.stringify({ syncedAt: Date.now(), memories }, null, 2),
+    "utf8"
+  );
+}
+
+async function syncFromCloud(limit = 100) {
+  const data = await callBrain({ action: "list", limit });
+  const memories = Array.isArray(data.memories) ? data.memories : [];
+  await writeCache(memories);
+  return memories;
+}
+
+function searchLocalMemories(memories, query, { limit = 8, category, tags } = {}) {
+  const terms = query
+    .toLowerCase()
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 1);
+
+  if (terms.length === 0) return [];
+
+  const scored = [];
+  for (const m of memories) {
+    if (category && m.category !== category) continue;
+    if (tags && tags.length > 0 && !(m.tags || []).some((t) => tags.includes(t))) {
+      continue;
+    }
+
+    const title = (m.title || "").toLowerCase();
+    const content = (m.content || "").toLowerCase();
+    const tagStr = (m.tags || []).join(" ").toLowerCase();
+
+    let hits = 0;
+    for (const term of terms) {
+      if (title.includes(term)) hits += 2;
+      else if (tagStr.includes(term)) hits += 1.5;
+      else if (content.includes(term)) hits += 1;
+    }
+
+    if (hits > 0) {
+      const score = Math.min(1, hits / (terms.length * 1.5));
+      scored.push({ ...m, local_score: Number(score.toFixed(3)) });
+    }
+  }
+
+  scored.sort((a, b) => b.local_score - a.local_score);
+  return scored.slice(0, limit);
+}
+
 const server = new McpServer({
   name: "second-brain",
-  version: "1.0.0",
+  version: "1.1.0",
 });
 
 server.tool(
   "brain_save",
-  "Save a memory, note, decision, preference, or snippet into the shared cloud Second Brain (pgvector).",
+  "Save a memory, note, decision, preference, or snippet into the shared cloud Second Brain (pgvector) and update the local cache.",
   {
     content: z.string().min(1).describe("The memory or knowledge to store"),
     title: z.string().optional().describe("Short descriptive title"),
@@ -56,6 +128,16 @@ server.tool(
       tags,
       source_device: DEVICE_NAME,
     });
+
+    if (data.memory) {
+      const cache = await readCache();
+      const updated = [
+        { ...data.memory, content, metadata: {} },
+        ...cache.memories.filter((m) => m.id !== data.memory.id),
+      ];
+      await writeCache(updated);
+    }
+
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
     };
@@ -64,15 +146,64 @@ server.tool(
 
 server.tool(
   "brain_search",
-  "Semantically search the shared cloud Second Brain across all devices.",
+  "Search the Second Brain. Checks local cache first to save Supabase calls; falls back to cloud pgvector semantic search when needed.",
   {
     query: z.string().min(1).describe("Natural language search query"),
     limit: z.number().int().min(1).max(25).default(8),
     threshold: z.number().min(0).max(1).default(0.45),
     category: z.string().optional().describe("Optional category filter"),
     tags: z.array(z.string()).optional().describe("Optional tag filter"),
+    mode: z
+      .enum(["auto", "local", "cloud"])
+      .default("auto")
+      .describe("auto = local cache first, cloud pgvector if <2 matches; local = offline only; cloud = force pgvector"),
   },
-  async ({ query, limit, threshold, category, tags }) => {
+  async ({ query, limit, threshold, category, tags, mode }) => {
+    const cache = await readCache();
+    const isStale = Date.now() - cache.syncedAt > CACHE_TTL_MS;
+
+    if (mode === "local") {
+      const local = searchLocalMemories(cache.memories, query, {
+        limit,
+        category,
+        tags,
+      });
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              { ok: true, source: "local_cache", query, results: local },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    if (mode === "auto" && cache.memories.length > 0 && !isStale) {
+      const local = searchLocalMemories(cache.memories, query, {
+        limit,
+        category,
+        tags,
+      });
+      if (local.length >= 2) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                { ok: true, source: "local_cache", query, results: local },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
+    }
+
     const data = await callBrain({
       action: "search",
       query,
@@ -82,20 +213,77 @@ server.tool(
       tags,
     });
     return {
-      content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({ ...data, source: "supabase_pgvector" }, null, 2),
+        },
+      ],
+    };
+  }
+);
+
+server.tool(
+  "brain_sync",
+  "Sync memories from Supabase cloud into the local cache (~/.second-brain-cache/memories.json) for fast offline/local-first search.",
+  {
+    limit: z.number().int().min(1).max(100).default(100),
+  },
+  async ({ limit }) => {
+    const memories = await syncFromCloud(limit);
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            { ok: true, synced_count: memories.length, cache_file: CACHE_FILE },
+            null,
+            2
+          ),
+        },
+      ],
     };
   }
 );
 
 server.tool(
   "brain_list",
-  "List the most recently updated memories from the Second Brain.",
+  "List the most recently updated memories (uses local cache unless refresh=true).",
   {
     limit: z.number().int().min(1).max(100).default(20),
     category: z.string().optional(),
+    refresh: z.boolean().default(false),
   },
-  async ({ limit, category }) => {
+  async ({ limit, category, refresh }) => {
+    if (!refresh) {
+      const cache = await readCache();
+      if (cache.memories.length > 0 && Date.now() - cache.syncedAt <= CACHE_TTL_MS) {
+        const filtered = category
+          ? cache.memories.filter((m) => m.category === category)
+          : cache.memories;
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                {
+                  ok: true,
+                  source: "local_cache",
+                  memories: filtered.slice(0, limit),
+                },
+                null,
+                2
+              ),
+            },
+          ],
+        };
+      }
+    }
+
     const data = await callBrain({ action: "list", limit, category });
+    if (!category && Array.isArray(data.memories)) {
+      await writeCache(data.memories);
+    }
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
     };
@@ -104,12 +292,14 @@ server.tool(
 
 server.tool(
   "brain_delete",
-  "Delete a memory by its numeric ID.",
+  "Delete a memory by its numeric ID from both cloud and local cache.",
   {
     id: z.number().int().positive(),
   },
   async ({ id }) => {
     const data = await callBrain({ action: "delete", id });
+    const cache = await readCache();
+    await writeCache(cache.memories.filter((m) => m.id !== id));
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
     };
