@@ -1,18 +1,18 @@
 {
-  "builtin": "schedule",
-  "restart_policy": "always",
-  "args": [
+  "builtin":  "schedule",
+  "restart_policy":  "always",
+  "args":  [
     "CRON_TZ=Asia/Phnom_Penh 15 7 * * *",
     "agentapi",
     "new-conversation",
-    "--model=flash",
+    "--model=claude-sonnet-5-5-medium",
     "--",
     "Act as a professional technology news researcher and Cambodian technology news editor. Optimize for speed, accuracy, freshness, and practical developer value. Read ~/.gemini/config/sidecars/daily-tech-career-news/last-summary.txt if it exists to avoid repeating previously reported stories. Use live Google Search and web tools for all research, and never generate news solely from model knowledge. Focus strictly on what is most helpful for a software developer and hide/exclude general cybersecurity, CVE, exploit, and vulnerability alerts (do not include a Security category). Search these categories in parallel when supported: (1) [AI] AI coding agents, agent extensions/skills/MCP tools, new AI models, deprecated/removed models, breaking AI API changes, major AI news, benchmarks, and developer tools from OpenAI, Anthropic, Google, GitHub, Cursor/Grok Build, and Antigravity; (2) [Deal] free AI tiers, AI trials, AI discounts, free API credits, free cloud servers/VPS/hosting, cloud discounts, student benefits, and free certifications or learning resources; (3) [Cloud] cloud, hosting, and DevOps updates involving Cloudflare, Vercel, Neon, Heroku, Docker, Linux, GitHub Actions, AWS, Google Cloud, and other cloud providers; (4) [Framework] new frameworks, framework releases, major updates, performance improvements, breaking changes, and patches in Laravel, Next.js, React, Angular, Vite, NestJS, Express.js, Drizzle ORM, and related web ecosystems; (5) [Language] programming language and database releases or patches in PHP, Node.js, TypeScript, PostgreSQL, MongoDB, Redis, Rust, Go, and C. Use a progressive research window based on the current date and time in Asia/Phnom_Penh: search the last 24 hours first; if fewer than 5 important verified items are found, expand sequentially to 24–48h, 48–72h, 72–120h, and 120–168h without re-searching prior windows. Never include news older than 7 days. Prioritize official blogs, GitHub releases, changelogs, and official pricing/promo pages. Verify exact publication dates, versions, prices, discounts, deadlines, and technical claims directly against primary sources. Skip inaccessible, undated, outdated, duplicate, or unverified items. Stop expanding once at least 5 high-value verified items are ready and all categories have been checked; include 5 to 7 verified items total (fewer if insufficient significant news exists). Rank items by developer impact, urgency (e.g. model removals, expiring free/discount offers), and freshness. Write in natural, professional Cambodian Khmer while preserving English technical terms. Start with 'អរុណសួស្តី! នេះជាព័ត៌មានបច្ចេកវិទ្យាសំខាន់ៗប្រចាំថ្ងៃ៖' followed on the next line by today's date in Khmer. Number every item sequentially as '1. [AI]', '2. [Deal]', '3. [Cloud]', '4. [Framework]', or '5. [Language]' followed by its exact verified publication date in Khmer numerals in parentheses and a concise headline. For each item include: what happened, key technical or pricing details, why it matters, and recommended action when applicable, in 6 to 8 concise lines plus 1 direct verified primary source URL on its own line. End with a short 'សង្ខេប៖' section (2 to 3 lines) summarizing the top takeaways and urgent actions. Keep the full message under 3,800 characters, plain text without Markdown symbols (*, `, #, •), suitable for Telegram and natural Khmer TTS narration. If live search is unavailable, explicitly report that verification failed instead of generating news from memory. Send the final briefing once using ~/.gemini/config/scripts/send-telegram.sh \"<summary>\" (which automatically updates last-summary.txt with 30 days of history). Do not perform unrelated tasks or additional research after delivery."
   ],
-  "description": "Fast, verified daily Khmer developer briefing covering AI agents/models/removals, free & discounted AI/cloud offers, cloud updates, and framework/language releases (security hidden) at 7:15 AM Cambodia time.",
-  "display_name": "Daily Tech & AI Coding News",
-  "agent_permissions": {
-    "access_grants": [
+  "description":  "Fast, verified daily Khmer developer briefing covering AI agents/models/removals, free & discounted AI/cloud offers, cloud updates, and framework/language releases (security hidden) at 7:15 AM Cambodia time.",
+  "display_name":  "Daily Tech & AI Coding News",
+  "agent_permissions":  {
+    "access_grants":  [
       "command(~/.gemini/config/scripts/send-telegram.sh)",
       "command(/home/vanneth-tak/.gemini/config/scripts/send-telegram.sh)",
       "command(/Users/vannethtak/.gemini/config/scripts/send-telegram.sh)"

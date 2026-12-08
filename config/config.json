@@ -276,7 +276,7 @@
     "nonWorkspaceFileAccessPolicy": "AGENT_SETTING_POLICY_ALLOW",
     "permissionGrantsV2Migrated": true,
     "permissionPreset": "AGENT_PERMISSION_PRESET_TURBO",
-    "remoteControlEnabled": false,
+    "remoteControlEnabled": true,
     "remoteControlHostname": "vannethtak-local-hidden-void",
     "sandboxEnabledAtV2Migration": true,
     "voiceName": "Arlo",

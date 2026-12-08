@@ -9,12 +9,17 @@
       "command(git push origin main)",
       "command(git push heroku main)",
       "command(heroku)",
-      "command(./scripts/switch-ai.sh)"
+      "command(./scripts/switch-ai.sh)",
+      "command(printf)",
+      "command(vercel)",
+      "command(node /Users/vannethtak/.gemini/antigravity-cli/brain/5e6081dc-4063-467d-bc75-789fda01d537/scratch/sync-env.mjs)"
     ]
   },
   "trustedWorkspaces": [
     "/Users/vannethtak",
     "/Users/vannethtak/.gemini",
-    "/Users/vannethtak/.gemini/antigravity/scratch/n8n-heroku-supabase"
+    "/Users/vannethtak/.gemini/antigravity/scratch/n8n-heroku-supabase",
+    "/Users/vannethtak/programming/vanneth-dev/vanneth-dev.github.io",
+    "/Users/vannethtak/programming/vanneth-dev/portfolio-api"
   ]
 }
