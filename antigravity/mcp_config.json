@@ -3,7 +3,7 @@
     "composio": {
       "serverUrl": "https://connect.composio.dev/mcp",
       "headers": {
-        "x-consumer-api-key": "<YOUR_COMPOSIO_API_KEY>"
+        "x-consumer-api-key": "ck_eFRW6QBkxs2zNHRXoJax"
       }
     }
   }
