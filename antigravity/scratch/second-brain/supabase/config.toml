@@ -1,0 +1,4 @@
+project_id = "montcrhzhosanoxzcnjp"
+
+[functions.brain]
+verify_jwt = false
