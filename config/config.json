@@ -23,7 +23,7 @@
       }
     },
     "claude-mem": {
-      "enabled": false
+      "enabled": true
     },
     "claude-seo": {
       "enabled": false
@@ -182,7 +182,7 @@
       }
     },
     "notion": {
-      "enabled": false,
+      "enabled": true,
       "installProvenance": {
         "installedAt": "2026-11-30T15:09:22.402553Z"
       },
