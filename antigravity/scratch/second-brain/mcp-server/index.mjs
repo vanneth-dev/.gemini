@@ -3,13 +3,43 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import os from "node:os";
 import fs from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
+function loadEnvFile(filePath) {
+  const vars = {};
+  try {
+    const text = readFileSync(filePath, "utf8");
+    for (const rawLine of text.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line || line.startsWith("#")) continue;
+      const idx = line.indexOf("=");
+      if (idx <= 0) continue;
+      const key = line.slice(0, idx).trim().replace(/^export\s+/, "");
+      let val = line.slice(idx + 1).trim();
+      if (
+        (val.startsWith('"') && val.endsWith('"')) ||
+        (val.startsWith("'") && val.endsWith("'"))
+      ) {
+        val = val.slice(1, -1);
+      }
+      vars[key] = val;
+    }
+  } catch {
+    // Optional local env file
+  }
+  return vars;
+}
+
+const LOCAL_ENV = loadEnvFile(path.join(os.homedir(), ".second-brain.env"));
 const BRAIN_URL =
   process.env.BRAIN_URL ||
+  LOCAL_ENV.BRAIN_URL ||
   "https://montcrhzhosanoxzcnjp.supabase.co/functions/v1/brain";
-const BRAIN_API_KEY = process.env.BRAIN_API_KEY || "";
-const DEVICE_NAME = process.env.BRAIN_DEVICE || os.hostname();
+const BRAIN_API_KEY = process.env.BRAIN_API_KEY || LOCAL_ENV.BRAIN_API_KEY || "";
+const BRAIN_AGENT = process.env.BRAIN_AGENT || LOCAL_ENV.BRAIN_AGENT || "unknown-agent";
+const DEVICE_NAME =
+  process.env.BRAIN_DEVICE || LOCAL_ENV.BRAIN_DEVICE || os.hostname();
 const CACHE_DIR =
   process.env.BRAIN_CACHE_DIR || path.join(os.homedir(), ".second-brain-cache");
 const CACHE_FILE = path.join(CACHE_DIR, "memories.json");
@@ -18,7 +48,7 @@ const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
 async function callBrain(payload) {
   if (!BRAIN_API_KEY) {
     throw new Error(
-      "BRAIN_API_KEY is not set. Export BRAIN_API_KEY in your MCP env config."
+      "BRAIN_API_KEY is not set. Add BRAIN_API_KEY=... to ~/.second-brain.env (chmod 600)."
     );
   }
   const res = await fetch(BRAIN_URL, {
@@ -104,12 +134,12 @@ function searchLocalMemories(memories, query, { limit = 8, category, tags } = {}
 
 const server = new McpServer({
   name: "second-brain",
-  version: "1.1.0",
+  version: "1.2.0",
 });
 
 server.tool(
   "brain_save",
-  "Save a memory, note, decision, preference, or snippet into the shared cloud Second Brain (pgvector) and update the local cache.",
+  "Save a memory, note, decision, preference, or snippet into the shared cloud Second Brain (pgvector) and update the local cache. Deduplicates exact title/content matches.",
   {
     content: z.string().min(1).describe("The memory or knowledge to store"),
     title: z.string().optional().describe("Short descriptive title"),
@@ -120,19 +150,53 @@ server.tool(
     tags: z.array(z.string()).default([]).describe("Optional topic tags"),
   },
   async ({ content, title, category, tags }) => {
+    const normalizedTags = Array.from(
+      new Set([
+        ...tags.map((t) => t.trim().toLowerCase()).filter(Boolean),
+        `agent:${BRAIN_AGENT}`,
+      ])
+    );
+
+    const cache = await readCache();
+    const normContent = content.trim().toLowerCase();
+    const normTitle = (title || "").trim().toLowerCase();
+    const duplicate = cache.memories.find((m) => {
+      const sameContent = (m.content || "").trim().toLowerCase() === normContent;
+      const sameTitleAndCat =
+        normTitle &&
+        (m.title || "").trim().toLowerCase() === normTitle &&
+        m.category === category &&
+        (m.content || "").trim().toLowerCase() === normContent;
+      return sameContent || sameTitleAndCat;
+    });
+
+    if (duplicate) {
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              { ok: true, deduplicated: true, memory: duplicate },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
     const data = await callBrain({
       action: "save",
       content,
       title,
       category,
-      tags,
-      source_device: DEVICE_NAME,
+      tags: normalizedTags,
+      source_device: `${DEVICE_NAME} (${BRAIN_AGENT})`,
     });
 
     if (data.memory) {
-      const cache = await readCache();
       const updated = [
-        { ...data.memory, content, metadata: {} },
+        { ...data.memory, content, tags: normalizedTags, metadata: {} },
         ...cache.memories.filter((m) => m.id !== data.memory.id),
       ];
       await writeCache(updated);
@@ -140,6 +204,56 @@ server.tool(
 
     return {
       content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+    };
+  }
+);
+
+server.tool(
+  "brain_profile",
+  "Load a compact grouped profile of the user's preferences (UI/UX, code style), architecture decisions, and active project facts from local cache (syncing from cloud if stale).",
+  {
+    categories: z
+      .array(z.enum(["preference", "decision", "project", "fact", "note", "snippet"]))
+      .default(["preference", "decision", "project"])
+      .describe("Categories to include in the profile snapshot"),
+    limit_per_category: z.number().int().min(1).max(20).default(10),
+    refresh: z.boolean().default(false),
+  },
+  async ({ categories, limit_per_category, refresh }) => {
+    let cache = await readCache();
+    const isStale = Date.now() - cache.syncedAt > CACHE_TTL_MS;
+    let source = "local_cache";
+
+    if (refresh || cache.memories.length === 0 || isStale) {
+      const memories = await syncFromCloud(100);
+      cache = { syncedAt: Date.now(), memories };
+      source = "supabase_sync";
+    }
+
+    const grouped = {};
+    for (const cat of categories) {
+      grouped[cat] = cache.memories
+        .filter((m) => m.category === cat)
+        .slice(0, limit_per_category)
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          content: m.content,
+          tags: m.tags || [],
+        }));
+    }
+
+    return {
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify(
+            { ok: true, source, agent: BRAIN_AGENT, profile: grouped },
+            null,
+            2
+          ),
+        },
+      ],
     };
   }
 );

@@ -5,6 +5,16 @@
       "headers": {
         "x-consumer-api-key": "ck_eFRW6QBkxs2zNHRXoJax"
       }
+    },
+    "second-brain": {
+      "command": "/opt/homebrew/bin/node",
+      "args": [
+        "/Users/vannethtak/.gemini/antigravity/scratch/second-brain/mcp-server/index.mjs"
+      ],
+      "env": {
+        "BRAIN_URL": "https://montcrhzhosanoxzcnjp.supabase.co/functions/v1/brain",
+        "BRAIN_AGENT": "antigravity-app"
+      }
     }
   }
 }
