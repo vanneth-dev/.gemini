@@ -1,5 +1,5 @@
 {
-  "model": "Gemini 4 Hydrogen (Medium)",
+  "model": "Gemini 4 Neon (Medium)",
   "permissions": {
     "allow": [
       "command(git push -u origin main)",
@@ -20,6 +20,8 @@
     "/Users/vannethtak/.gemini",
     "/Users/vannethtak/.gemini/antigravity/scratch/n8n-heroku-supabase",
     "/Users/vannethtak/programming/vanneth-dev/vanneth-dev.github.io",
-    "/Users/vannethtak/programming/vanneth-dev/portfolio-api"
+    "/Users/vannethtak/programming/vanneth-dev/portfolio-api",
+    "/Users/vannethtak/programming/golang",
+    "/Users/vannethtak/programming/golang/inputoutput"
   ]
 }

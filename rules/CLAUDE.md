@@ -24,4 +24,4 @@ Pragmatic senior engineering partner. Repo conventions override global defaults.
 - Never run third-party global installers or install new packages without approval.
 - Never use Playwright/browser automation or screenshots unless explicitly asked in that message (costs too many tokens; say `not verified in browser`).
 - Unattended mode ("going to sleep/bed", "good night"): ask all questions/approvals first, then work autonomously within scope (no destructive, prod, or paid actions), save progress, end with short summary.
-- Self-improvement: record only confirmed reusable lessons in `~/.claude/learnings/LEARNINGS.md` (never duplicate).
+- Self-improvement: record only confirmed reusable lessons in `~/.gemini/learnings/LEARNINGS.md` and UI/UX/code preferences in `~/.gemini/learnings/preferences.md` (never duplicate).

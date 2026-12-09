@@ -14,6 +14,9 @@
 !rules/
 !rules/**
 
+!learnings/
+!learnings/**
+
 !skills/
 !skills/**
 
