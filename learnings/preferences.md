@@ -30,6 +30,18 @@ Update in place whenever the user expresses a standing preference, approves a de
   - Business values (prices etc.) admin-configurable, not hardcoded.
   - Check the project's icon library first; one size, color source and stroke per project; no mixed icon styles.
   - For design search/palettes/fonts/UX guidelines use the `ui-ux-pro-max` skill.
+- **Mobile / Mini App & Card Design Rules (learned from MLVT Task Mini App):**
+  - **Flat, tight-edge mobile shell:** Zero box-shadow (`box-shadow: none !important`), crisp `4px` corners, `1px` structural borders, tight `.5rem` horizontal outer padding (never stack extra left/right margins/padding inside cards), and `overflow-x: clip` + `max-width: 100%` on all mobile containers so pages never scroll horizontally.
+  - **Headers & navigation:** Put the page header/title inside the same aligned card shell (not floating outside the card), and let it scroll normally (`position: static`) instead of sticky-pinning on small mobile screens. Remove noisy top progress bars (e.g., Pace.js).
+  - **In-flow actions (iframe/Mini App safe):** Keep form Save/Cancel buttons in normal document flow (not `position: fixed; bottom: 0`, which gets clipped inside Telegram Mini Apps / iframes), with `44px` tap height and `16px` input font-size to prevent iOS zoom.
+  - **Reusable shared partials:** Extract repeated UI chrome (client header card, callout banners, shared CSS tokens) into one global partial/component so future style tweaks happen in one place.
+  - **Card hierarchy & scannability:**
+    - Always show the current **status badge** color-coded at the top of list cards (`amber` not started, `blue` in progress, `green` completed/done, `red` rejected).
+    - Place **owner + assigned members** near the top under the title (owner row first, members underneath).
+    - **Deadline / Callout boxes:** 3-part single-row (`flex-nowrap`, `align-items: center`): compact icon chip (`26×26`) on left, stacked title (top) + tabular date (bottom) in the middle column, and live countdown pill vertically centered on the right end (`margin-left: auto`), sized compactly (`0.68–0.76rem`, `nowrap`) so it never wraps awkwardly on mobile.
+    - **Distinct semantic backgrounds:** Upcoming deadlines use soft **amber/warning** (`#fffbeb` bg, `#d97706` accent); overdue deadlines switch to **red/danger** (`#fef2f2` bg, `#dc2626` solid pill) so urgency is readable at a glance.
+    - **Countdown / timer blocks:** Soft header with icon chip + label + date + compact weekday pills on top, paired with a balanced 4-column equal-width flat countdown grid (`ថ្ងៃ / ម៉ោង / នាទី / វិនាទី`) without noisy colons.
+    - **Tactile progress controls:** Use stepped `0 / 25 / 50 / 75 / 100%` tap buttons synced with slider and auto-status (`25–75%` → In Progress, `100%` → Completed).
 
 ## 2. Code Style & Patterns
 - **Paradigm:** OOP/SOLID, single responsibility, dependency injection where supported, composition over inheritance, small focused functions, no god files.
@@ -43,6 +55,7 @@ Update in place whenever the user expresses a standing preference, approves a de
   - DB: `user_id`, `created_at`
   - Identifiers: booleans `is`/`has`/`can`/`should`, handlers `handleX`, callbacks `onX`, hooks `useX`, constants `UPPER_SNAKE_CASE`.
 - **Comments:** Only for non-obvious "why" (1 line). No noise comments or unused code.
+- **Formatting (Human-Readable / Prettier):** Always write code cleanly formatted like a human developer with Prettier/Pint style: proper multi-line arrays/objects/arguments with trailing commas, blank lines separating logical blocks, no cramped single-line horizontally-padded tables or compressed one-liners, and extract small helpers instead of repeating large array blocks. Run the project's formatter (`pint` / `prettier`) on changed files when available.
 
 ## 3. Architecture & Engineering Standards
 - **Structure:** Modular monolith preferred over microservices. Feature/domain-based modules (controller, service, validation/DTO, routes, model, tests together). Existing repo layout always wins unless restructuring is requested.
