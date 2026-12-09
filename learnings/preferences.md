@@ -19,6 +19,17 @@ Update in place whenever the user expresses a standing preference, approves a de
   - Flat tables: light gray header (`12px` medium soft text), thin row separators, subtle hover, right-aligned tabular numbers, horizontal scroll contained on small screens.
   - React UI: prefer existing house components first, then Base UI primitives when compatible. Reuse existing icon library/scale/stroke.
 - **Motion & States:** Quiet, fast motion (`150ms` hover; dialogs `~200ms` in / `~140ms` out; respect `prefers-reduced-motion`). Always handle loading, empty, and error states; confirm dialogs for destructive deletes; accessible contrast (`>=4.5:1` text, `>=3:1` large/controls) and keyboard focus.
+- **Owner UX rules (from Claude memory, copied):**
+  - Match the existing frontend look and components; changes should "fit the site", easy look, user friendly, not elaborate.
+  - Sharper UI: little corner rounding. Soft, not bold, colors that don't strain the eyes; little shadow between background, nav, cards, tables.
+  - Colors set by case from one central setup (tokens/config), never ad-hoc per component.
+  - Feels fast like a native app: one global loading indicator on page switch, fast SSR, no per-content loaders, no skeletons.
+  - Keep the large-screen UX; rework only for responsive mobile.
+  - Confirm dialog (SweetAlert or similar) before every delete or refund.
+  - Customer-facing errors: simple clear message saying what went wrong and how to get help; never fake/demo data in production.
+  - Business values (prices etc.) admin-configurable, not hardcoded.
+  - Check the project's icon library first; one size, color source and stroke per project; no mixed icon styles.
+  - For design search/palettes/fonts/UX guidelines use the `ui-ux-pro-max` skill.
 
 ## 2. Code Style & Patterns
 - **Paradigm:** OOP/SOLID, single responsibility, dependency injection where supported, composition over inheritance, small focused functions, no god files.

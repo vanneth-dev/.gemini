@@ -1,0 +1,59 @@
+# Owner working rules (copied from Claude memory; Antigravity updates this copy on its own)
+
+## Everywhere
+
+- Wants generated UI to match the existing frontend look and components.
+- Wants the app to feel fast, with quick switching like a native phone app, loading indicators on slow routes and no loading skeletons.
+- Use 'brother' as a friendly address in requests
+- Prefers a configuration-based or comments-based approach for enabling/disabling features, and shared config such as endpoint lists and base URLs centralized in one file
+- Provide terminal output verbatim and ask the agent to interpret or fix it
+- Use git branches and commit/push frequently
+- Give a terse single-word prompt (e.g. 'continue', 'do it pleas', 'run it now') to push the agent to act
+- Wants real security fixes, not just a report: fix all audit issues, and verify and report blockers honestly.
+- Apply changes directly to local files, not just describe them
+- When a page loads or the user switches pages: use one global loading and fast SSR so the app feels fast, and do not show per-content loading.
+- Wants UI changes to be 'fit the site', 'easy look', and 'user friendly' rather than elaborate
+- When designing UI colors: use soft, not bold, colors that don't strain the eyes, with little shadow between background, nav, cards and tables.
+- Provide a clear screenshot or image reference when reporting a display issue
+- Uses pasted db query results or error payloads to point out exactly what needs fixing
+- When the owner points to a plan and asks to continue it: write code for the planned features instead of rewriting the plan, and only update the plan when a feature is buggy or incomplete.
+- When a task is finished or an AI's token limit is reached: record which tasks are done, not started or need edits in a file, so any AI can continue from a short prompt.
+- Prefers a configuration-based or comments-based approach for enabling/disabling features rather than complex logic
+- Wants project folder restructured to be 'standard global dev' or 'feature base' but with minimal files for solo maintenance
+- When an action deletes or refunds something: ask for a confirm alert first.
+- Wants business values such as prices configurable by admins instead of hardcoded.
+- Wants to use sudo and force delete when permission errors occur
+- Wants errors logged to files so they can be read in full.
+- Wants agents to run automatically by specialty instead of being invoked by name.
+- Wants ready-made prompts they can copy and paste straight into another tool such as Arena.
+- When an error reaches a customer: show a simple, clear message that tells the customer what went wrong and how to contact help.
+- Never show fake or demo data to customers in production when something fails; report errors instead of guessing.
+- Wants new providers added without removing existing code, with a switch for which are active.
+- When the owner gives a prompt for a specific kind of task: route it to the matching specialist agent and model automatically, without the owner picking one.
+- When the Claude config is pushed: also push and sync the claude-mem memory automatically.
+- Uses claude and codex interchangeably to continue the same task across tools
+- Avoid storing unnecessary audit or visit logs to save database space
+- Wants the admin dashboard analytics overview to follow global display conventions
+- Expresses frustration or urgency when expected changes are not applied ('fucking noop', 'why not change it forder??')
+- Prefer 'keep large screen this UX UI but rework for responsive at mobile'
+- Keep all orders in one collection so existing reports keep working, and remove leftover legacy collections.
+- When the owner is away and the plan has pending or in-progress items: do all of them on your own without asking.
+- When setting colors in the UI: set colors by case from a central setup instead of telling the AI specific colors.
+- Wants the agent to carry out the whole setup rather than only advise.
+- Wants CI/CD pipeline (GitHub Actions) for deployment after manual setup
+- Wants soft delete (deletedAt) and audit logging for all resources
+- Prefers a sharper UI with little corner rounding.
+- Asks for 'more security' like credential keys and other protections for the API
+- Upload and store media files on Cloudflare R2 object storage with date-based folder structure (yyyy/mm)
+- When a feature needs a scheduled job: build the schedule into the project code, with no extra setup on the owner's machine.
+- Provide designs and model schemas first before writing full implementation code
+- Ask for rollback when a style change is not liked
+- When the owner has not asked for browser automation: do not use Playwright MCP, because it burns too many tokens.
+- When an agent works on server side or API code: think about performance first.
+- Wants all instruction and setup markdown files tracked in git so they sync to other machines.
+- Wants memory sync to happen automatically when pushing the config.
+- Prefers free, self-owned storage such as a GitHub repo over paid cloud services.
+- Add confirmation dialogs (sweetalert or similar) for all delete actions
+- Wants agents to list candidates with a keep or delete verdict before acting.
+- Never produce a dummy brief; say which source is unavailable instead.
+

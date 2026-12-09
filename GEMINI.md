@@ -7,4 +7,6 @@
 @./rules/RTK.md
 @./rules/second-brain.md
 @./rules/learned-rules.md
+@./learnings/preferences.md
+@./rules/my-rules.md
 At the start of a new conversation, run `git -C "$HOME/.gemini" pull --ff-only` to sync config.
