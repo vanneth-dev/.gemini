@@ -433,6 +433,8 @@ If **`gemini_search_docs`** (or **`search_docs`**) is available from the Gemini 
 
 Fetch these canonical raw Markdown docs when verifying parameters or updates:
 
-- **Genie 4 Model Card & Guide**: [aistudio.google.com/docs/models/genie-4.md](https://aistudio.google.com/docs/models/genie-4.md)
+- **Interactive Worlds (Genie 4)**: [aistudio.google.com/docs/genie.md](https://aistudio.google.com/docs/genie.md)
+- **Genie 4 Model Card**: [aistudio.google.com/docs/models/genie-4.md](https://aistudio.google.com/docs/models/genie-4.md)
+- **Genie 4 Prompting & Controls Guide**: [aistudio.google.com/docs/genie-prompting.md](https://aistudio.google.com/docs/genie-prompting.md)
 - **Interactions API Overview**: [aistudio.google.com/docs/interactions-overview.md](https://aistudio.google.com/docs/interactions-overview.md)
 - **Full Documentation Index**: [aistudio.google.com/llms.txt](https://aistudio.google.com/llms.txt)

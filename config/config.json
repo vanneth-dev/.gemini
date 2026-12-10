@@ -29,7 +29,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/chrome-devtools-plugin",
         "marketplace": "antigravity-plugins-official",
-        "version": "1.10.1"
+        "version": "1.14.0"
       }
     },
     "claude-mem": {
@@ -127,7 +127,7 @@
       "installedFrom": {
         "id": "antigravity-plugins-official/plugin/gemini-api",
         "marketplace": "antigravity-plugins-official",
-        "version": "2.9.0"
+        "version": "2.10.0"
       }
     },
     "gmail": {
