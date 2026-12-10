@@ -36,7 +36,7 @@ Run `gemini-api --help` to list commands, or `<subcommand> --help` for flags and
 | Command | Key flags / actions | Default model & behavior |
 |---|---|---|
 | `generate [prompt]` | `-m`, `-i`, `--stdin`, `--system`, `--previous-interaction-id`, `--stream=false`, `--body` | `gemini-4-hydrogen`; streams text deltas to stdout |
-| `image [prompt]` | `-m`, `-i`, `--aspect-ratio`, `--image-size` (512..4K), `--previous-interaction-id`, `--out`, `--body` | `gemini-nano-banana-2.1`; writes image, prints path |
+| `image [prompt]` | `-m`, `-i`, `--aspect-ratio`, `--image-size` (`1K`..`8K` or `WxH`; `512` on `gemini-3.1-flash-image`), `--background` (`auto`/`transparent`/`opaque`), `--output-mime-type`, `--task` (`upscale`/`svg_layering`), `--mask`, `--thinking-level`, `--previous-interaction-id`, `--out`, `--body` | `gemini-nano-banana-3` (pass `-m gemini-nano-banana-3` on `<= v0.6.x` presets that default to `gemini-nano-banana-2.1`); writes image, prints path |
 | `tts [text]` | `-m`, `-f`, `--stdin`, `-v`/`--voice` (default Kore), `--multi-speaker`, `--language`, `--out` | `gemini-3.8-flash-tts`; writes 24 kHz WAV, prints path (unstored) |
 | `music [prompt]` | `-m`, `-f`, `--stdin`, `--out`, `--body` | `lyria-3.5`; writes audio track, prints path |
 | `video [prompt]` | `-m`, `-i`, `--aspect-ratio`, `--resolution` (360p..4k), `--previous-interaction-id`, `--async`, `--resume`, `--out`, `--body` | pass `-m gemini-omni-1.2-flash` (`≤ v0.4.5` preset defaults to `gemini-omni-1.1-flash`); polls until done, writes MP4, prints path (`upscale` via `--body`) |
@@ -47,7 +47,7 @@ Run `gemini-api --help` to list commands, or `<subcommand> --help` for flags and
 | `models` | (bare), `list [--all]`, `get <id>` | Bare `models` prints an offline catalog; `list` and `get` query the live API |
 | `environments` | `create`, `list`, `get`, `delete`, `files` (`list`, `upload`, `download`), `connect`, `poll`, `serve` | Remote sandboxes and workspace snapshots (`credentials`, `webhooks`, `triggers` for agent infra) |
 
-**Model selection:** use `gemini-4-hydrogen` (default), `gemini-4-neon` (frontier-level intelligence with fast end-to-end task completion), `gemini-4-carbon` or `gemini-4-argon` (hardest reasoning and coding), or `gemini-3.5-flash-lite` (high throughput); for images, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`; for video clips, `gemini-omni-1.2-flash` (interactive real-time `models/genie-4` sessions require the SDK via `genie-4-live-world`). Avoid deprecated `gemini-2.5-*`, `gemini-2.0-*`, and `gemini-1.5-*` models.
+**Model selection:** use `gemini-4-hydrogen` (default), `gemini-4-neon` (frontier-level intelligence with fast end-to-end task completion), `gemini-4-carbon` (hardest reasoning and coding), or `gemini-3.5-flash-lite` (high throughput); for images, `gemini-nano-banana-3` (recommended, paid tier), `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`; for video clips, `gemini-omni-1.2-flash` (interactive real-time `models/genie-4` sessions require the SDK via `genie-4-live-world`). Avoid deprecated `gemini-2.5-*`, `gemini-2.0-*`, and `gemini-1.5-*` models.
 
 ## Global flags
 
@@ -64,7 +64,7 @@ Exit codes: 0 ok, 1 runtime or API error (`video` polling, `image`/`music`, `tts
 
 ## Output
 
-Media (`image`, `tts`, `music`, `video`) and `transcribe` write files locally and print only the file path on stdout (`--out` on media commands rewrites the file extension to match the returned MIME type, e.g. `.png` for default `image` unless `--body '{"response_format": {"mime_type": "image/jpeg"}}'` is passed). Adding `-o json` still writes the file and prints metadata: `{kind, path, size_bytes, mime_type, response_id, status}` on `image`/`music`/`video`, `{model, path, mime_type, size_bytes, sample_rate, channels}` on `tts`, and `{model, format, results: [{input, path, size_bytes, model, mime_type}]}` on `transcribe`.
+Media (`image`, `tts`, `music`, `video`) and `transcribe` write files locally and print only the file path on stdout (`--out` on media commands rewrites the file extension to match the returned MIME type — on `gemini-nano-banana-3` with default `background="auto"`, opaque images return `.jpg` and transparent images return `.png`; pass `--output-mime-type image/png` or `image/jpeg` to override). Adding `-o json` still writes the file and prints metadata: `{kind, path, size_bytes, mime_type, response_id, status}` on `image`/`music`/`video`, `{model, path, mime_type, size_bytes, sample_rate, channels}` on `tts`, and `{model, format, results: [{input, path, size_bytes, model, mime_type}]}` on `transcribe`.
 
 **Streaming and JSON shape:** `generate` and `agent run` stream plain reply text by default, so `-o json` alone emits `{"data": ...}` NDJSON SSE events. Pass `--stream=false -o json` for one JSON object `{id, status, steps, usage}` (bare `--stream=false` prints aligned `key: value` metadata; `--background` on `agent run` disables streaming, and `--jq` disables streaming unless `-o` or `GEMINI_OUTPUT_FORMAT` is set, so omit `-o json` or add `--stream=false` when filtering a full response with `--jq`). Reply text lives under `.steps[]` `model_output` (see `agent status` below) rather than `.candidates[]`. On paginated `list` commands, `--jq` runs per page envelope (`.models[]?.name`, `.agents[]?.id`).
 
@@ -82,9 +82,9 @@ Media (`image`, `tts`, `music`, `video`) and `transcribe` write files locally an
 
 ```sh
 HERO=$(gemini-api image "Isometric cloud database icon" --aspect-ratio 16:9 --image-size 2K \
-  --body '{"response_format": {"mime_type": "image/jpeg"}}' --out ./hero.jpg)
+  --output-mime-type image/jpeg --out ./hero.jpg)
 gemini-api image "Add warm sunset lighting" -i "$HERO" \
-  --body '{"response_format": {"mime_type": "image/jpeg"}}' --out ./hero-sunset.jpg
+  --output-mime-type image/jpeg --out ./hero-sunset.jpg
 
 gemini-api tts "Alice: Ready to ship? Bob: Checks are green." \
   --multi-speaker "Alice=Kore,Bob=Puck" --out ./dialogue.wav
