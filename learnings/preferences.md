@@ -68,3 +68,4 @@ Update in place whenever the user expresses a standing preference, approves a de
 - **Git:** Conventional Commits (`feat|fix|refactor|perf|docs|test|chore: summary`), branch per change (`feature/`, `fix/`, `refactor/`, `hotfix/`, `chore/`). Never commit/push without explicit approval.
 - **Dependencies:** Never install/upgrade global or project packages without vetting and asking approval first.
 - **Browser Automation:** Do not use Playwright/browser automation or screenshots unless explicitly requested in that message (report `not verified in browser` instead).
+- **Scripts & CLI Tools:** Default to Shell (`.sh`, `set -euo pipefail`) for simple automation, Go (`.go`, stdlib-first) for structured/non-trivial scripts, and Rust for low-level system access or performance-critical tools; avoid defaulting to Python/Node unless required.

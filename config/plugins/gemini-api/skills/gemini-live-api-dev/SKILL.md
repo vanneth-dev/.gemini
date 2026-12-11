@@ -38,7 +38,7 @@ Key capabilities:
   - **Fast default mode** (omit `thinking_level` or set `"minimal"` / `MINIMAL`): Lowest latency (>3x faster Time to First Audio than `gemini-3.8-live`), standard `turn_complete` lifecycle, supports both `NON_BLOCKING` (default) and explicit `BLOCKING` function declarations plus function response scheduling (`SILENT`, `WHEN_IDLE`, `INTERRUPT`).
   - **Deeper background reasoning mode** (`thinking_level` set to `"low"`, `"medium"`, or `"high"` / `LOW`, `MEDIUM`, `HIGH`): Runs background reasoning while speaking conversational updates. Requires `behavior: "NON_BLOCKING"` on all function declarations (`BLOCKING` and scheduling return errors), and clients must track `server_content.interaction_status` (`IN_PROGRESS` vs `IDLE`).
   - `thinking_budget` and `XHIGH` are **not** supported.
-- `gemini-4-live-translate` — Real-time speech-to-speech streaming translation across 70+ languages (4,900+ language pairs), starting in under 2 seconds (~2x faster than `gemini-3.5-live-translate-preview`), with improved speaker echo handling (16K input / 32K output context window). Supports `translation_config`, optional setup-time `system_instruction`, and optional preset voice selection via `speech_config`; does **not** support tools, thinking, or text input.
+- `gemini-4-live-translate` — Real-time speech-to-speech streaming translation across 70+ languages (4,900+ language pairs), starting in under 2 seconds (~2x faster than `gemini-3.5-live-translate-preview`), with improved speaker echo handling (16K input / 32K output context window, up to 60-minute continuous session lifetime). **Live API (`BidiGenerateContent`) over WebSockets only** (not supported on `generateContent` or Interactions API) with **audio-only input**. Supports `translation_config`, optional setup-time `system_instruction`, and optional preset voice selection via `speech_config`; does **not** support tools, thinking, or text input.
 - `gemini-3.5-transcribe-live` — Real-time streaming speech-to-text with interim hypotheses, finalized transcripts, smart formatting, and Hybrid VAD.
 
 > [!WARNING]
@@ -187,20 +187,20 @@ session.sendRealtimeInput({
 
 #### Python
 ```python
-async for response in session.receive():
-    content = response.server_content
-    if content:
-        # Audio — process ALL parts in each event
-        if content.model_turn:
+# Wrap in `while True:` for multi-turn or continuous streams (receive() ends per turn).
+while True:
+    async for response in session.receive():
+        content = response.server_content
+        if not content:
+            continue
+        if content.model_turn:  # Process ALL parts in each event
             for part in content.model_turn.parts:
                 if part.inline_data:
                     audio_data = part.inline_data.data
-        # Transcription
-        if content.input_transcription:
+        if content.input_transcription and content.input_transcription.text:
             print(f"User: {content.input_transcription.text}")
-        if content.output_transcription:
+        if content.output_transcription and content.output_transcription.text:
             print(f"Gemini: {content.output_transcription.text}")
-        # Interruption
         if content.interrupted is True:
             pass  # Stop playback, clear audio queue
 ```
@@ -275,43 +275,66 @@ Responses report implicit session prefix cache hits via `usage_metadata.cached_c
 
 ## Live Translation (Gemini 4 Live Translate)
 
-The Live API supports real-time, low-latency speech-to-speech translation across 70+ languages (4,900+ language pairs), starting in under 2 seconds (~2x faster than `gemini-3.5-live-translate-preview`), with improved speaker echo handling. Context window: 16K input (`16,384`) / 32K output (`32,768`). Does **not** support tools, thinking, or text input. For full details, see the [Live Translate Guide](https://aistudio.google.com/docs/live-api/live-translate.md).
+`gemini-4-live-translate` provides real-time, low-latency speech-to-speech translation across 70+ languages (4,900+ language pairs), starting in under 2 seconds (~2x faster than `gemini-3.5-live-translate-preview`), with improved speaker echo handling (16K input / 32K output context window, up to 60-minute continuous session lifetime). Live API (`BidiGenerateContent`) WebSocket-only with audio-only input; does **not** support tools, thinking, or text input. See the [Live Translate Guide](https://aistudio.google.com/docs/live-api/live-translate.md).
 
-### Model
-- `gemini-4-live-translate` — The recommended translation model for all Live Translate use cases.
-
-### Voices & Instructions
 - **Default voice (instant voice replication)**: Omit `speech_config` to automatically mirror each speaker's tone, pacing, and pitch.
-- **Optional extended voice library (2,000+ preset voices)**: Set `speech_config.voice_config.prebuilt_voice_config.voice_name` (as a sibling of `translation_config` inside `generationConfig` in raw WebSockets—**not** nested inside `translationConfig`) for a fixed voice across the session. Always filter preset voices via `client.voices.list(type_=["prebuilt"])` / `ai.voices.list({ type: ["prebuilt"] })` / `GET /v1beta/voices?type=prebuilt`.
+- **Optional extended voice library (2,000+ preset voices)**: Set `speech_config.voice_config.prebuilt_voice_config.voice_name` (sibling of `translation_config` inside `generationConfig` in raw WebSockets—**not** nested inside `translationConfig`). Filter preset voices via `client.voices.list(type_=["prebuilt"])` / `ai.voices.list({ type: ["prebuilt"] })` / `GET /v1beta/voices?type=prebuilt`.
 - **Voices created via the Voices API (`POST /v1beta/voices`, `voice_...` / `voicekey_...`) are NOT supported** and fail at setup with `400 INVALID_ARGUMENT`.
 - **Setup-time `system_instruction` (optional)**: Provide custom glossaries, domain terminology, and formality/register guidance at setup time (setup-only; no mid-session updates).
 
 ### Configuration (`TranslationConfig`)
 
-To enable translation, specify a `TranslationConfig` (`target_language_code`, optional `echo_target_language` defaulting to `false`) inside your live session setup (requires a `v1beta` client):
-
-- **Python SDK**: Configure the connection using `translation_config` (and optional `system_instruction` / `speech_config`) on `LiveConnectConfig`:
+- **Python SDK (`v1beta` required)**: Stream 16kHz mono PCM chunks concurrently with a `while True:` receive loop, and close cleanly on exit or pause (idle sessions close after 120s with WS `1008` / HTTP `409 ABORTED`):
   ```python
+  import asyncio
+  import contextlib
+  from pathlib import Path
+  from google import genai
+  from google.genai import types
+
+  client = genai.Client(http_options={"api_version": "v1beta"})
   config = types.LiveConnectConfig(
       response_modalities=[types.Modality.AUDIO],
-      translation_config=types.TranslationConfig(
-          target_language_code="es",  # Target language code (e.g. es, fr, pl)
-          echo_target_language=False,
-      ),
-      # Optional setup-time glossary / register guidance (setup-only)
+      translation_config=types.TranslationConfig(target_language_code="es", echo_target_language=False),
       system_instruction="Use formal Spanish (usted) and keep product names in English.",
-      # Optional fixed preset voice; omit speech_config for default instant voice replication
-      # speech_config=types.SpeechConfig(
-      #     voice_config=types.VoiceConfig(
-      #         prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name="Kore")
-      #     )
-      # ),
+      # Omit speech_config for instant voice replication, or set prebuilt_voice_config for a fixed voice.
       input_audio_transcription=types.AudioTranscriptionConfig(),
       output_audio_transcription=types.AudioTranscriptionConfig(),
   )
 
-  async with client.aio.live.connect(model="gemini-4-live-translate", config=config) as session:
-      pass
+  async def translate_pcm(pcm_path: Path):
+      pcm_bytes, chunk_bytes = pcm_path.read_bytes(), 3200  # 100ms of 16kHz 16-bit LE mono PCM
+      async with client.aio.live.connect(model="gemini-4-live-translate", config=config) as session:
+          async def receive_loop():
+              while True:
+                  async for msg in session.receive():
+                      if msg.go_away:
+                          print(f"GoAway received; time left: {msg.go_away.time_left}")
+                          return
+                      sc = msg.server_content
+                      if sc and sc.input_transcription and sc.input_transcription.text:
+                          print(f"Input: {sc.input_transcription.text}")
+                      if sc and sc.output_transcription and sc.output_transcription.text:
+                          print(f"Translated: {sc.output_transcription.text}")
+                      if sc and sc.model_turn:
+                          for part in sc.model_turn.parts:
+                              if part.inline_data:
+                                  print(f"Audio chunk: {len(part.inline_data.data)} bytes (24kHz PCM)")
+          receiver = asyncio.create_task(receive_loop())
+          try:
+              for offset in range(0, len(pcm_bytes), chunk_bytes):
+                  if receiver.done():
+                      break
+                  blob = types.Blob(data=pcm_bytes[offset : offset + chunk_bytes], mime_type="audio/pcm;rate=16000")
+                  await session.send_realtime_input(audio=blob)
+                  await asyncio.sleep(0.1)
+              if not receiver.done():  # Flush audio, drain output, then exit `async with` (do not idle >120s)
+                  await session.send_realtime_input(audio_stream_end=True)
+                  await asyncio.sleep(5)
+          finally:
+              receiver.cancel()
+              with contextlib.suppress(asyncio.CancelledError):
+                  await receiver
   ```
 - **Raw WebSockets**: Place `translationConfig` (and optional `speechConfig` as a sibling—not nested inside `translationConfig`) inside `generationConfig`:
   ```json
@@ -320,17 +343,8 @@ To enable translation, specify a `TranslationConfig` (`target_language_code`, op
       "model": "models/gemini-4-live-translate",
       "generationConfig": {
         "responseModalities": ["AUDIO"],
-        "translationConfig": {
-          "targetLanguageCode": "es",
-          "echoTargetLanguage": false
-        },
-        "speechConfig": {
-          "voiceConfig": {
-            "prebuiltVoiceConfig": {
-              "voiceName": "Kore"
-            }
-          }
-        }
+        "translationConfig": { "targetLanguageCode": "es", "echoTargetLanguage": false },
+        "speechConfig": { "voiceConfig": { "prebuiltVoiceConfig": { "voiceName": "Kore" } } }
       }
     }
   }
@@ -409,10 +423,11 @@ session.sendRealtimeInput({ audioStreamEnd: true }); // Hybrid VAD
 
 ## Limitations
 
+- **API surface** — Live models (`gemini-4-live`, `gemini-4-live-translate`, `gemini-3.5-transcribe-live`) are **Live API (`BidiGenerateContent`) WebSocket-only**; they are **not** supported on unary `generateContent` or the Interactions API.
 - **Response modality** — Only `TEXT` **or** `AUDIO` per session, not both. Native audio models output audio (`response_modalities=["AUDIO"]`); enable `output_audio_transcription` if you need text transcripts.
-- **Audio-only session** — 15 min without compression
-- **Audio+video session** — 2 min without compression
-- **Connection lifetime** — ~10 min (use session resumption)
+- **Client inactivity timeout** — **120 seconds.** If no post-setup client messages (or active model turn output after client input) occur for 120 seconds, the server closes the WebSocket immediately with close code `1008` (`POLICY_VIOLATION`, HTTP `409 ABORTED`, reason `"Session closed due to client inactivity."`) and **no** `GoAway` message. Protocol-level WebSocket Ping/Pong frames do **not** reset this timer.
+- **Uncompressed session (`gemini-4-live`)** — 15 min audio-only; 2 min audio+video
+- **Connection / session lifetime** — ~10 min per connection for general Live models (use session resumption); up to **60 min** continuous session lifetime for `gemini-4-live-translate` (with transparent server-side connection refreshes and a `GoAway` signal ~50 seconds before disconnect)
 - **Context window** — `gemini-4-live`: 128K input (`131,072`) / 64K output (`65,536`) tokens; `gemini-4-live-translate`: 16K input (`16,384`) / 32K output (`32,768`) tokens
 - **Unsupported tools & features** — `gemini-4-live` does not support Google Maps, Code Execution, URL Context, `thinking_budget`, `XHIGH`, designed voices, or explicit context caching (`google_search` and custom `function_declarations` are supported). `gemini-4-live-translate` does not support tools, thinking, text input, or Voices API custom voices.
 
@@ -428,10 +443,12 @@ For step-by-step migration checklists and protocol deltas when upgrading from `g
 4. **Implement session resumption** to handle connection resets gracefully
 5. **Use ephemeral tokens** for client-side deployments — never expose API keys in browsers
 6. **Use `send_realtime_input`** for real-time user input (audio, video, text). Use `send_client_content` with explicit `user`/`model` roles to inject context turns mid-stream
-7. **Send `audioStreamEnd` / `audio_stream_end`** (Hybrid VAD) when the mic is paused or user finishes speaking
-8. **Clear audio playback queues** on interruption signals (`interrupted: true`)
-9. **Process all parts** in each server event — events can contain multiple content parts
-10. **Monitor `server_content.interaction_status`** (`serverContent?.interactionStatus` in JS/TS; `IN_PROGRESS` vs `IDLE`) when using `gemini-4-live` with `thinking_level` set to `LOW`/`MEDIUM`/`HIGH` rather than relying on `turn_complete` alone
+7. **Send `audioStreamEnd` / `audio_stream_end`, then close on long pauses** — Sending `audio_stream_end=True` (`audioStreamEnd: true`) flushes buffered audio, but pausing for more than **120 seconds** without new client messages closes the session with WebSocket `1008` / HTTP `409 ABORTED` (no `GoAway`; WebSocket Ping/Pong does not reset the timer). During user pauses or mutes, close the session cleanly and reconnect when speech resumes (recommended), or stream silent PCM frames only if you must hold a session open
+8. **Close upstream Gemini sessions on client disconnect** — In backend/proxy servers, always close the upstream Live session immediately when a downstream client disconnects (for example, `clientWs.on("close", () => session.close())`), and never leave idle sessions open waiting for timeout
+9. **Handle `onclose` (`code`, `reason`), `onerror`, and `goAway`** — Log WebSocket close codes (`1000`, `1006`, `1007`, `1008`, `1011`), reconnect cleanly on `goAway`, and wrap Python `session.receive()` in `while True:` for multi-turn or continuous audio streams
+10. **Clear audio playback queues** on interruption signals (`interrupted: true`)
+11. **Process all parts** in each server event — events can contain multiple content parts
+12. **Monitor `server_content.interaction_status`** (`serverContent?.interactionStatus` in JS/TS; `IN_PROGRESS` vs `IDLE`) when using `gemini-4-live` with `thinking_level` set to `LOW`/`MEDIUM`/`HIGH` rather than relying on `turn_complete` alone
 
 ## Documentation Lookup
 
@@ -470,7 +487,8 @@ This index contains links to all documentation pages in `.md` format. Use web fe
 - [Live Translate](https://aistudio.google.com/docs/live-api/live-translate.md) — configuration options and capabilities for translation
 - [Live API Capabilities Guide](https://aistudio.google.com/docs/live-api/capabilities.md) — voice config, transcription config, VAD configuration, media resolution
 - [Live API Tool Use](https://aistudio.google.com/docs/live-api/tools.md) — function calling (sync and async), Google Search grounding
-- [Session Management](https://aistudio.google.com/docs/live-api/session-management.md) — context window compression, session resumption, GoAway signals
+- [Session Management](https://aistudio.google.com/docs/live-api/session-management.md) — context window compression, session resumption, GoAway signals, 120s inactivity timeout
+- [API Errors & WebSocket Close Codes](https://aistudio.google.com/docs/api-errors.md) — HTTP/gRPC error codes, Live API WebSocket close codes (`1000`/`1006`/`1007`/`1008`/`1011`), and `409 ABORTED` inactivity timeout
 - [Ephemeral Tokens](https://aistudio.google.com/docs/live-api/ephemeral-tokens.md) — secure client-side authentication for browser/mobile
 - [WebSockets API Reference](https://aistudio.google.com/api-reference/live.md) — raw WebSocket protocol details
 - [Migration & Upgrading Guide](references/migration.md) — step-by-step checklists and code examples for Gemini 4 Live and Gemini 4 Live Translate

@@ -12,3 +12,4 @@
 - Do not use Playwright/browser automation or screenshots unless explicitly requested in that message (report `not verified in browser` instead; applies to subagents too).
 - Never modify permission allow rules automatically; leave permission widening to the user.
 - After global `npm install -g`, verify the binary runs — npm on this machine skips native install scripts unless `--allow-scripts` is passed.
+- For standalone scripts/CLI tools, default to Shell (`.sh`) for simple automation, Go (`.go`) for structured/non-trivial scripts, and Rust when low-level access or peak performance is needed (avoid defaulting to Python/Node unless required).

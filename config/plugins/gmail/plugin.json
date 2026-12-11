@@ -1,7 +1,7 @@
 {
   "name": "gmail",
   "displayName": "Gmail",
-  "version": "0.0.8",
+  "version": "0.0.9",
   "description": "Search, read, draft, and send emails in Gmail.",
   "logo": "https://www.gstatic.com/images/branding/productlogos/gmail_2020q4/v11/192px.svg",
   "suggestedPrompts": [
